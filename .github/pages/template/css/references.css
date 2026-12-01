@@ -28,8 +28,9 @@ body.references .references-text ul {
 
     border-radius: 18px;
 
-    background: #1e293b;
-    border: 1px solid rgba(255,255,255,0.06);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--ev-orange);
 
     box-shadow:
         0 10px 30px rgba(0,0,0,0.25),
@@ -44,7 +45,7 @@ body.references .references-text ul {
 .ref-card:hover {
     transform: translateY(-2px);
 
-    border-color: rgba(96,165,250,0.28);
+    border-color: var(--ev-gold);
 
     box-shadow:
         0 18px 42px rgba(0,0,0,0.34),
@@ -77,6 +78,7 @@ body.references .references-text ul {
     font-size: 1.15rem;
     line-height: 1.3;
     font-weight: 700;
+    font-family: var(--font-slab);
 
     color: #f8fafc;
 
@@ -84,7 +86,7 @@ body.references .references-text ul {
 }
 
 .ref-title:hover {
-    color: #93c5fd;
+    color: var(--ev-gold);
 }
 
 .ref-meta {
@@ -116,4 +118,11 @@ body.references .references-text ul {
 .ref-link a:hover {
     color: #dbeafe;
     text-decoration: underline;
+}
+/* cover images: the event logo is round, so keep it square */
+.ref-cover[src*="logo-workshop"] {
+    width: 88px;
+    height: 88px;
+    object-fit: contain;
+    box-shadow: none;
 }

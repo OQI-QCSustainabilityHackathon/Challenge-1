@@ -95,3 +95,31 @@
   color: var(--link);            
 }
 .repo-link:hover { opacity: .85; }
+/* === Event identity: gradient band header with round workshop logo === */
+.navbar {
+  background: var(--ev-deep) url("../assets/event/band.jpg") center / cover no-repeat;
+  border-bottom: 3px solid var(--ev-orange);
+  font-family: var(--font-display);
+}
+
+.navbar .nav {
+  margin-left: auto;
+}
+
+.navbar .nav a,
+.navbar .nav a:visited {
+  color: #fff;
+  font-size: 1.02rem;
+  letter-spacing: .3px;
+}
+
+.navbar .nav a:hover {
+  color: var(--ev-gold);
+  opacity: 1;
+}
+
+.repo-link img {
+  width: 34px;
+  height: 34px;
+  display: block;
+}

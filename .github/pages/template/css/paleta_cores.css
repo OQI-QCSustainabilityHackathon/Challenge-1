@@ -1,9 +1,56 @@
+/* Event identity: Quantum Computing and Sustainability — Hackathon & Workshop '26
+   Colors from the Brazil Hackathon & Workshop master slide deck. */
+
+@font-face {
+    font-family: "Play";
+    src: url("../assets/fonts/Play-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Play";
+    src: url("../assets/fonts/Play-Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Aleo";
+    src: url("../assets/fonts/Aleo-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Aleo";
+    src: url("../assets/fonts/Aleo-Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-display: swap;
+}
+
 :root {
-    --bg: #1e293b;
-    --fg: #e2e8f0;
-    --muted: #94a3b8;
-    --accent: #60a5fa;
-    --link: #bfdbfe;
-    --card: #273549;
-    --border: #334155;
+    /* event brand colors */
+    --ev-deep: #0A236C;
+    --ev-navy: #153158;
+    --ev-blue: #2458A3;
+    --ev-purple: #5D158E;
+    --ev-red: #8C1A11;
+    --ev-orange: #C27A2C;
+    --ev-gold: #E3A14E;
+
+    /* blue → teal → orange, as in the deck's title slides */
+    --ev-gradient: linear-gradient(120deg, #00237a 0%, #04336f 40%, #2a4f55 68%, #7a6a3c 84%, #c27a2c 100%);
+
+    --font-display: "Play", system-ui, sans-serif;
+    --font-slab: "Aleo", Georgia, serif;
+
+    /* site theme tokens (used by all pages) */
+    --bg: #0b1a40;
+    --fg: #e8edf7;
+    --muted: #a9b6d3;
+    --accent: var(--ev-orange);
+    --link: #a9c8ff;
+    --card: #12285a;
+    --border: #23407a;
 }

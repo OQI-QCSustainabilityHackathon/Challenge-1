@@ -1,0 +1,45 @@
+# Shown on the site's References page (title, url, author, year, note, image_url).
+references:
+  - title: "Quantum distributed unit commitment: An application in microgrids"
+    url: https://doi.org/10.1109/TPWRS.2022.3141794
+    author: N. Nikmehr, P. Zhang, and M. A. Bragin
+    year: 2022
+    note: "IEEE Transactions on Power Systems, vol. 37, no. 5, pp. 3592–3603. Quantum ADMM (QADMM) decomposition; open-access copy at https://www.osti.gov/pages/biblio/1890216"
+  - title: "Distributed Optimization and Statistical Learning via the Alternating Direction Method of Multipliers"
+    url: https://doi.org/10.1561/2200000016
+    author: S. Boyd, N. Parikh, E. Chu, B. Peleato, and J. Eckstein
+    year: 2011
+    note: "Foundations and Trends in Machine Learning, vol. 3, no. 1, pp. 1–122. Reference text for ADMM; free copy at https://web.stanford.edu/~boyd/papers/pdf/admm_distr_stats.pdf"
+  - title: "Programme — Quantum Computing and Sustainability: Hackathon & Workshop '26"
+    url: https://rioquantumhack.com.br/pt/#programme
+    author: CBPF · Open Quantum Institute
+    year: 2026
+    note: "Event schedule: workshop talks and the computational challenges. Nov 30 – Dec 2, 2026."
+    image_url: ./assets/event/logo-workshop.png
+  - title: Event website (English)
+    url: https://rioquantumhack.com.br/en/
+    author: CBPF · Open Quantum Institute
+    year: 2026
+    note: "Quantum Computing Applications for Food Security and Environmental Protection — a regional event of the OQI global initiative."
+  - title: Event website (Português)
+    url: https://rioquantumhack.com.br/pt/
+    author: CBPF · Open Quantum Institute
+    year: 2026
+    note: "Computação Quântica Aplicada à Segurança Alimentar e Proteção Ambiental."
+  - title: Purpose of the event
+    url: https://rioquantumhack.com.br/en/#purpose
+    year: 2026
+  - title: Partners
+    url: https://rioquantumhack.com.br/en/#partners
+    note: "CBPF, Open Quantum Institute (OQI), Venturus and the Inter-American Development Bank (IDB)."
+  - title: How to participate
+    url: https://rioquantumhack.com.br/en/#participate
+  - title: Registration on Indico (CERN)
+    url: https://indico.cern.ch/event/1716817/
+    year: 2026
+  - title: "Venue: CBPF — Rua Dr. Xavier Sigaud, 150, Urca, Rio de Janeiro"
+    url: https://maps.app.goo.gl/XZivmuofgwaCZuai8
+  - title: Challenge 1 repository
+    url: https://github.com/OQI-QCSustainabilityHackathon/Challenge-1
+    author: OQI-QCSustainabilityHackathon
+    year: 2026

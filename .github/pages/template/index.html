@@ -16,11 +16,10 @@
 </head>
 
 
-<body>
+<body class="home">
   <header class="navbar">
     <div class="wrap">
-      <!-- Link extra à esquerda -->
-      <span class="repo-link" aria-disabled="true" title="Link indisponível">⚛</span>
+      <a class="repo-link" href="https://rioquantumhack.com.br/en/" target="_blank" rel="noopener" title="Quantum Computing and Sustainability: Hackathon &amp; Workshop '26"><img src="./assets/event/logo-workshop.png" alt="Workshop logo"></a>
 
       <div class="brand"><a href="./index.html">Homepage</a></div>
       <nav class="nav">
@@ -33,15 +32,18 @@
   <main class="main">
 
     <!-- HERO -->
-    <section class="hero" role="img" aria-label="Imagem temática do repositório">
-      <div class="hero__overlay"></div>
+    <section class="hero" aria-label="{{ TITLE_1 }} — {{ TITLE_2 }}">
       <div class="hero__content">
-        <h1 class="hero__title"> {{ TITLE_1 }} • {{ TITLE_2}} </h1>
-        <p class="hero__subtitle">
-          {{ SUBTITLE_1 }} • {{ SUBTITLE_2 }}
-        </p>
-        <a class="btn btn--light" href="./studies.html">Studies</a>
+        <p class="hero__kicker">{{ SUBTITLE_1 }}</p>
+        <h1 class="hero__title">{{ TITLE_1 }}</h1>
+        <p class="hero__subtitle">{{ TITLE_2 }}</p>
+        <p class="hero__event">{{ EVENT_LINE }}</p>
+        <div class="hero__actions">
+          <a class="btn btn--light" href="./studies.html">{{ SUBTITLE_2 }}</a>
+          <a class="btn btn--ghost" href="./references.html">References</a>
+        </div>
       </div>
+      <img class="hero__logo" src="./assets/event/logo-workshop.png" alt="" aria-hidden="true">
     </section>
 
     <!-- ABOUT -->
@@ -66,6 +68,16 @@
       </div>
     </section>
   </main>
+
+  <!-- SPONSORS (as in the event deck footer) -->
+  <footer class="sponsors">
+    <div class="sponsors__band"></div>
+    <div class="sponsors__wrap">
+      <img src="./assets/event/logo-cbpf.png" alt="CBPF — Centro Brasileiro de Pesquisas Físicas" class="sp sp--cbpf">
+      <img src="./assets/event/logo-venturus.png" alt="Venturus" class="sp sp--venturus">
+      <img src="./assets/event/logo-cern-oqi.png" alt="CERN and Open Quantum Institute" class="sp sp--oqi">
+    </div>
+  </footer>
 </body>
 
 </html>

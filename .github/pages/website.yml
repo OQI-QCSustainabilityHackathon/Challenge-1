@@ -1,7 +1,8 @@
 TITLE_1: COMAN
 TITLE_2: "Challenge 1: Public food procurement"
-SUBTITLE_1: OQI Quantum Computing for Sustainability Hackathon
+SUBTITLE_1: "Quantum Computing and Sustainability: Hackathon & Workshop '26"
 SUBTITLE_2: Notebooks
+EVENT_LINE: "Quantum Computing Applications for Food Security and Environmental Protection · CBPF, Rio de Janeiro · Nov 30 – Dec 2, 2026"
 ABOUT: "Quantum and classical approaches to risk-aware supplier selection for public food procurement (PNAE/PAA)."
-COURSE_LINK_BLOCK: ""
+COURSE_LINK_BLOCK: '<a href="https://rioquantumhack.com.br/pt/#programme" target="_blank" rel="noopener">Event programme →</a>'
 GITHUB_LINK: https://github.com/OQI-QCSustainabilityHackathon/Challenge-1
