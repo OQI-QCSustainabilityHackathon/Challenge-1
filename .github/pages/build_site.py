@@ -1119,6 +1119,13 @@ def collect_tree(src: Path, out: Path, execute: bool, changed_notebooks: set[str
             # blank in Safari. Keep heading anchors, but omit unused cell IDs.
             rendered = out_html.read_text(encoding="utf-8")
             rendered = re.sub(r' id="cell-id=[^"]*"', '', rendered)
+            # Links between notebooks point to .ipynb files, which are not
+            # published. Point relative links to the rendered .html pages.
+            rendered = re.sub(
+                r'href="(?![a-zA-Z][a-zA-Z0-9+.-]*:|//|#)([^"#?]+)\.ipynb([#?][^"]*)?"',
+                lambda m: f'href="{m.group(1)}.html{m.group(2) or ""}"',
+                rendered,
+            )
             out_html.write_text(rendered, encoding="utf-8")
 
             fold_math_blocks_in_html(out_html)
