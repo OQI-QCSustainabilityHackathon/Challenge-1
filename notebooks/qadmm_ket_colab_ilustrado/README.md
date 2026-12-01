@@ -29,10 +29,25 @@ The 232-candidate instances can be enabled by editing `INSTANCES` in
 
 ## Colab
 
-`colab/greedy_admm_qadmm_ket_colab_drive.ipynb`, at the repository root, downloads
-the earlier ZIP of these notebooks from Google Drive and runs it. That ZIP still
-uses the earlier file names. Upload a new ZIP of this folder to keep Colab in
-step with this layout.
+Every notebook has an **Open in Colab** badge, and the Studies page of the
+website has a Colab button under the view controls for the notebook on screen.
+Colab opens the notebook straight from GitHub. Its first code cell (tagged
+`colab-setup`, hidden on the website) runs only in Colab: it clones this
+repository into `/content/Challenge-1`, moves into this folder and installs
+`requirements.txt` when Ket is missing. Any notebook can then run on its own.
+
+To freeze what reviewers run, create a tag and set `REPO_REF` in the
+`colab-setup` cells and `COLAB_REF` in `.github/pages/website.yml` to it.
+Changes made in Colab stay in Colab unless saved with
+**File → Save a copy in GitHub**.
+
+The workflow `.github/workflows/notebooks-test.yml` runs all seven notebooks on
+Linux with Python 3.12 on every push that changes them. It then checks with
+`.github/notebooks/check_benchmark.py` that every method still selects the
+committed portfolios with the same objective values.
+
+`colab/greedy_admm_qadmm_ket_colab_drive.ipynb`, at the repository root, is the
+earlier Drive-based launcher. It runs the old ZIP with the earlier file names.
 
 ## Presentation graphics
 

@@ -39,9 +39,16 @@
             <section class="viewer">
                 <iframe id="viewer" src=""></iframe>
             </section>
-            <aside class="notebook-tools">
+            <aside class="notebook-tools"
+                data-colab-repo="{{ COLAB_REPO }}"
+                data-colab-ref="{{ COLAB_REF }}"
+                data-colab-dir="{{ COLAB_NOTEBOOKS_DIR }}">
                 <button id="btnFullscreen" title="Expand view">⛶</button>
                 <button id="btnToggleSidebar" title="Toggle sidebar">⇆</button>
+                <a id="btnColab" class="tool-colab is-disabled" href="#" target="_blank" rel="noopener"
+                    title="Open a notebook first" aria-disabled="true">
+                    <img src="./assets/img/colab.png" alt="Open in Colab">
+                </a>
                 <button id="btnCollapseCells" class="proof-only" title="Collapse all cells">−</button>
                 <button id="btnExpandCells" class="proof-only" title="Expand all cells">+</button>
             </aside>

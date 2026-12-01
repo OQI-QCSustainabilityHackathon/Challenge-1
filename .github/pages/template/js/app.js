@@ -8,6 +8,35 @@
   const viewer = document.getElementById('viewer');
   if (!elTree || !q || !viewer) return;
 
+  // ===== "Open in Colab" for the notebook shown in the viewer =====
+  const btnColab = document.getElementById('btnColab');
+  const colabCfg = document.querySelector('.notebook-tools')?.dataset || {};
+  // Unreplaced {{ TOKENS }} mean website.yml has no Colab settings: hide the button.
+  const colabReady = !!(btnColab && colabCfg.colabRepo && !colabCfg.colabRepo.includes('{{'));
+  if (btnColab && !colabReady) btnColab.classList.add('is-hidden');
+
+  function updateColab(nbPath) {
+    if (!colabReady) return;
+    if (!nbPath) {
+      btnColab.href = '#';
+      btnColab.title = 'Open a notebook first';
+      btnColab.classList.add('is-disabled');
+      btnColab.setAttribute('aria-disabled', 'true');
+      return;
+    }
+    const segments = [colabCfg.colabDir, nbPath]
+      .filter(Boolean)
+      .join('/')
+      .split(/[\\/]+/)
+      .filter(Boolean)
+      .map(encodeURIComponent);
+    btnColab.href = `https://colab.research.google.com/github/${colabCfg.colabRepo}/blob/` +
+      `${encodeURIComponent(colabCfg.colabRef || 'main')}/${segments.join('/')}`;
+    btnColab.title = 'Open this notebook in Colab';
+    btnColab.classList.remove('is-disabled');
+    btnColab.removeAttribute('aria-disabled');
+  }
+
   async function loadReportsNode() {
     // relativo ao studies.html
     const url = "./assets/tree/reports.json";
@@ -136,6 +165,7 @@
           viewer.src = node.nb_html;
           setActiveLink(a);
           setUrlParamNB(a.dataset.path);
+          updateColab(a.dataset.path);
         };
 
         label.appendChild(a);
@@ -155,6 +185,7 @@
 
           const resolved = new URL(relPath, window.location.href).toString();
           viewer.src = resolved;
+          updateColab('');
 
           // marca ativo
           elTree.querySelectorAll('a.file-pdf.is-active')

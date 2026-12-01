@@ -1126,6 +1126,13 @@ def collect_tree(src: Path, out: Path, execute: bool, changed_notebooks: set[str
                 lambda m: f'href="{m.group(1)}.html{m.group(2) or ""}"',
                 rendered,
             )
+            # Sites such as Colab refuse to load inside the viewer iframe, so
+            # external links in notebooks open in a new tab.
+            rendered = re.sub(
+                r'<a href="(https?://[^"]+)"(?![^>]*\btarget=)',
+                r'<a href="\1" target="_blank" rel="noopener"',
+                rendered,
+            )
             out_html.write_text(rendered, encoding="utf-8")
 
             fold_math_blocks_in_html(out_html)

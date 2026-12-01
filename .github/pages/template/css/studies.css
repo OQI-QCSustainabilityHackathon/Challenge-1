@@ -306,3 +306,33 @@ a.file-notebook.is-active {
 .notebook-tools.has-proofs .proof-only {
   display: flex;
 }
+
+/* "Open in Colab" link for the notebook shown in the viewer */
+.notebook-tools .tool-colab {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  margin-top: 4px;
+}
+
+.notebook-tools .tool-colab img {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.notebook-tools .tool-colab:hover {
+  background: rgba(148, 163, 184, 0.15);
+}
+
+.notebook-tools .tool-colab.is-disabled {
+  opacity: .35;
+  pointer-events: none;
+}
+
+.notebook-tools .tool-colab.is-hidden {
+  display: none;
+}
