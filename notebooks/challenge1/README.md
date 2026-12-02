@@ -72,8 +72,8 @@ earlier Drive-based launcher. It runs the old ZIP with the earlier file names.
 
 ## Presentation graphics
 
-Each notebook from 00 to 07 opens with an **At a glance** figure right after its
-header. The eight PNGs in `assets/` are drawn by `assets/make_method_figures.py`
+Each notebook from 00 to 07 opens with its navigation bar, then an overview
+figure, then its title. The eight PNGs in `assets/` are drawn by `assets/make_method_figures.py`
 (matplotlib; the problem and Greedy figures read `data/instance_small.xlsx`).
 Run `python assets/make_method_figures.py` from this folder to redraw them.
 
