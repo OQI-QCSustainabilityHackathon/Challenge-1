@@ -712,6 +712,22 @@ def collect_tree(src: Path, out: Path, execute: bool, changed_notebooks: set[str
         filter: brightness(1.18);
         }
 
+        /* markdown cells tagged "analysis-box": the honest analysis of each method, in a grey box */
+        div.cell.celltag_analysis-box div.text_cell_render {
+        background: #eef1f5;
+        color: #1f2937;
+        border-left: 5px solid #64748b;
+        border-radius: 8px;
+        padding: 16px 22px !important;
+        margin: 14px 0;
+        }
+        div.cell.celltag_analysis-box div.text_cell_render table {
+        background: #ffffff;
+        }
+        div.cell.celltag_analysis-box div.text_cell_render hr {
+        border-top: 1px solid #c3ccd8;
+        }
+
         /* figures (image outputs) centred, like the navigation bar */
         div.output_png {
         display: flex !important;
@@ -1218,6 +1234,39 @@ def collect_tree(src: Path, out: Path, execute: bool, changed_notebooks: set[str
     return root, nb_count
 
 
+def build_pitch_assets(pdf: Path, out: Path, dpi: int = 220) -> str:
+    """Copy the pitch PDF into the site and render every slide as a PNG. Returns the page body."""
+    if not pdf.is_file():
+        return '<p class="muted"><em>The pitch has not been published yet.</em></p>'
+    target = out / "assets" / "pitch"
+    shutil.rmtree(target, ignore_errors=True)
+    target.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(pdf, target / "pitch.pdf")
+    size_mb = pdf.stat().st_size / 1e6
+    head = ('<div class="pitch-head"><div><h1>Pitch</h1>'
+            f'<p>Slides as presented · PDF, {size_mb:.1f} MB</p></div>'
+            '<div class="pitch-actions">'
+            '<a class="pitch-open" href="./assets/pitch/pitch.pdf" target="_blank" rel="noopener">Open PDF in a new tab</a>'
+            '<a class="pitch-open pitch-open--ghost" href="./assets/pitch/pitch.pdf">Open PDF here</a>'
+            '</div></div>')
+    try:
+        import fitz  # PyMuPDF
+    except ImportError:
+        print("[pitch] PyMuPDF missing: page shows the PDF without slide images")
+        return head + '<object class="pitch-pdf" data="./assets/pitch/pitch.pdf" type="application/pdf" width="100%" height="720"></object>'
+    figures = []
+    with fitz.open(pdf) as doc:
+        for number, page in enumerate(doc, start=1):
+            name = f"slide-{number:02d}.png"
+            page.get_pixmap(dpi=dpi).save(target / name)
+            loading = "eager" if number == 1 else "lazy"
+            figures.append(f'<figure class="pitch-slide"><a href="./assets/pitch/{name}" target="_blank" rel="noopener">'
+                           f'<img src="./assets/pitch/{name}" alt="Slide {number}" loading="{loading}"></a>'
+                           f'<figcaption>{number} / {len(doc)}</figcaption></figure>')
+    print(f"[pitch] {len(figures)} slides rendered at {dpi} dpi")
+    return head + '<div class="pitch-slides">' + "".join(figures) + "</div>"
+
+
 def build_static_site(src: Path, out: Path, template_dir: Path, title: str, execute: bool, cfg: dict | None):
     # tree, nb_count = collect_tree(src, out, execute)
 
@@ -1263,12 +1312,16 @@ def build_static_site(src: Path, out: Path, template_dir: Path, title: str, exec
         if stale.exists():
             stale.unlink()
 
+    # 3b) Pitch: copy pitch/pitch.pdf (synced from the pitch repository) and render its slides
+    cfg["PITCH_BLOCK"] = build_pitch_assets(src.parent / "pitch" / "pitch.pdf", out)
+
     # 4) Geram as páginas
     pages = [
         ("index.html", False),     # Home
         ("studies.html", True),   # Studies (com árvore)
         ("publications.html", False),
         ("references.html", False),
+        ("pitch.html", False),
     ]
     for fname, needs_tree in pages:
         page_path = template_dir / fname
