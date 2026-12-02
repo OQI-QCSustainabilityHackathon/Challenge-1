@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 60
     defaults:
       run:
-        working-directory: notebooks/challenge1_qadmm_ket
+        working-directory: notebooks/challenge1
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
