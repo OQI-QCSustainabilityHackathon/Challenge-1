@@ -728,6 +728,25 @@ def collect_tree(src: Path, out: Path, execute: bool, changed_notebooks: set[str
         border-top: 1px solid #c3ccd8;
         }
 
+        /* markdown cells tagged "ft-box": fault-tolerance analysis, in an orange box */
+        div.cell.celltag_ft-box div.text_cell_render {
+        background: #fff4e5;
+        color: #1f2937;
+        border-left: 5px solid #e8710a;
+        border-radius: 8px;
+        padding: 16px 22px !important;
+        margin: 14px 0;
+        }
+        div.cell.celltag_ft-box div.text_cell_render table {
+        background: #ffffff;
+        font-size: 0.85em;
+        }
+        div.cell.celltag_ft-box div.text_cell_render img {
+        display: block;
+        margin: 10px auto;
+        max-width: 100%;
+        }
+
         /* figures (image outputs) centred, like the navigation bar */
         div.output_png {
         display: flex !important;
