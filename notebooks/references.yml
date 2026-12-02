@@ -102,16 +102,6 @@ references:
     author: E. C. R. Rosa, E. I. Duzzioni, and R. de Santiago
     year: 2025
     note: "Quantum 9, 1659. How Ket decomposes controlled and around-blocks into native gates, as counted in 05 QADMM_ket."
-  - title: "Quantum Programming with Ket, Part 1: The Basics"
-    url: https://bit.ly/3Wmsl9F
-    author: Pre-hackathon training
-    year: 2026
-    note: "Tutorial notebook. Sections used: control, adj, with around, exp_value, qulib.prepare."
-  - title: "Quantum Programming with Ket, Part 2: Quantum Optimization"
-    url: https://bit.ly/4BDvkKV
-    author: Pre-hackathon training
-    year: 2026
-    note: "Tutorial notebook. Sections used: QAOA, the binary observable B, Dicke states and XY mixers (06 QAOA_ket)."
 
   # ---------------------------------------------------------------- limits of quantum speedups
   - title: "Read the fine print"
@@ -124,38 +114,3 @@ references:
     author: E. Tang
     year: 2019
     note: "STOC 2019. Dequantization: for low-rank data classical sampling matches quantum linear algebra. Relevant because the risk matrix has rank at most 35."
-
-  # ---------------------------------------------------------------- event
-  - title: "Programme — Quantum Computing and Sustainability: Hackathon & Workshop '26"
-    url: https://rioquantumhack.com.br/pt/#programme
-    author: CBPF · Open Quantum Institute
-    year: 2026
-    note: "Event schedule: workshop talks and the computational challenges. Nov 30 – Dec 2, 2026."
-    image_url: ./assets/event/logo-workshop.png
-  - title: Event website (English)
-    url: https://rioquantumhack.com.br/en/
-    author: CBPF · Open Quantum Institute
-    year: 2026
-    note: "Quantum Computing Applications for Food Security and Environmental Protection — a regional event of the OQI global initiative."
-  - title: Event website (Português)
-    url: https://rioquantumhack.com.br/pt/
-    author: CBPF · Open Quantum Institute
-    year: 2026
-    note: "Computação Quântica Aplicada à Segurança Alimentar e Proteção Ambiental."
-  - title: Purpose of the event
-    url: https://rioquantumhack.com.br/en/#purpose
-    year: 2026
-  - title: Partners
-    url: https://rioquantumhack.com.br/en/#partners
-    note: "CBPF, Open Quantum Institute (OQI), Venturus and the Inter-American Development Bank (IDB)."
-  - title: How to participate
-    url: https://rioquantumhack.com.br/en/#participate
-  - title: Registration on Indico (CERN)
-    url: https://indico.cern.ch/event/1716817/
-    year: 2026
-  - title: "Venue: CBPF — Rua Dr. Xavier Sigaud, 150, Urca, Rio de Janeiro"
-    url: https://maps.app.goo.gl/XZivmuofgwaCZuai8
-  - title: Challenge 1 repository
-    url: https://github.com/OQI-QCSustainabilityHackathon/Challenge-1
-    author: OQI-QCSustainabilityHackathon
-    year: 2026
