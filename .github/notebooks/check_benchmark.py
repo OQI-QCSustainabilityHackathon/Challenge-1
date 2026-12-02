@@ -40,6 +40,9 @@ for _, row in both.iterrows():
         errors.append(f"{label}: objective {b} differs from committed {a}")
     if not bool(row["quotas_ok_new"]):
         errors.append(f"{label}: crop quotas not satisfied")
+    gap = row.get("gap_vs_exact_pct_new")
+    if gap is not None and gap == gap and gap < -1e-6:  # gap == gap skips NaN
+        errors.append(f"{label}: objective exceeds the proven MILP optimum (gap {gap}%)")
     fidelity = row.get("mean_state_fidelity_new")
     if row["method"] == "QADMM_ket" and not fidelity > 0.9999:
         errors.append(f"{label}: Ket state fidelity {fidelity} is below 0.9999")
