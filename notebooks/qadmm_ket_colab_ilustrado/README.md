@@ -29,7 +29,7 @@ The 232-candidate instances can be enabled by editing `INSTANCES` in
 
 ## Colab
 
-Every notebook has an **Open in Colab** badge, and the Studies page of the
+Every notebook has an **Open in Colab** badge, and the Solution page of the
 website has a Colab button under the view controls for the notebook on screen.
 Colab opens the notebook straight from GitHub. Its first code cell (tagged
 `colab-setup`, hidden on the website) runs only in Colab: it clones this

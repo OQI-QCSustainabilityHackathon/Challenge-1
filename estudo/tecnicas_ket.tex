@@ -1,0 +1,207 @@
+% Compilar com: latexmk -lualatex tecnicas_ket.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[brazilian]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{evDeep}{HTML}{0A236C}
+\definecolor{evOrange}{HTML}{C27A2C}
+\definecolor{codeBg}{HTML}{F4F6FA}
+\definecolor{codeKw}{HTML}{2458A3}
+\definecolor{codeCm}{HTML}{6B7280}
+\definecolor{codeSt}{HTML}{8C1A11}
+
+\lstset{
+  language=Python, basicstyle=\ttfamily\small, backgroundcolor=\color{codeBg},
+  keywordstyle=\color{codeKw}\bfseries, commentstyle=\color{codeCm}\itshape,
+  stringstyle=\color{codeSt}, frame=single, rulecolor=\color{codeBg},
+  framesep=4pt, xleftmargin=6pt, xrightmargin=6pt, columns=fullflexible,
+  keepspaces=true, showstringspaces=false, breaklines=true,
+  morekeywords={with,as},
+}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+{\color{evDeep}\Large\bfseries Técnicas da linguagem Ket no QADMM\_ket}\\[2pt]
+{\color{evOrange}\rule{\linewidth}{1.2pt}}\\
+{\small COMAN · Challenge 1 · Quantum Computing and Sustainability: Hackathon \& Workshop '26.
+Código: \code{notebooks/qadmm\_ket\_colab\_ilustrado/04\_qadmm\_ket.ipynb} ·
+\code{ket-lang 0.10.4.2}}
+
+\section*{1. O que o circuito resolve}
+
+A cada iteração, o ADMM precisa resolver um sistema linear $A z = b$, em que $A$ é a matriz KKT
+(risco, penalidade $\rho I$ e restrições de cota por cultura) e $b$ muda a cada iteração. Em vez de inverter
+$A$, o circuito aplica um polinômio ímpar de Chebyshev que aproxima $1/x$ nos autovalores de $A$:
+\[
+  \sum_j c_j\, T_{2j+1}(A)\, b \;\approx\; \text{escala}\cdot A^{-1} b,
+  \qquad A = V\Lambda V^{\top},\quad \cos\theta_k = \lambda_k .
+\]
+É uma soma de unitários (LCU) em três registradores: \emph{selector} (escolhe o termo $j$),
+\emph{ancilla} (codifica os autovalores) e \emph{system} (guarda $b$). O resultado é lido no setor
+em que selector e ancilla estão em $\ket{0}$. A matriz $A$ não muda entre iterações, então os ângulos e
+as reflexões são calculados uma única vez (\code{KetChebyshevCircuit.build}).
+
+\section*{2. As técnicas, na ordem do circuito}
+
+\subsection*{2.1 \code{Process}, registradores e leitura com \code{dump}}
+Um \code{Process} é o computador quântico; \code{alloc} devolve um \code{Quant}. O Ket ordena os qubits
+do mais para o menos significativo (big-endian). Alocando \code{selector}, \code{ancilla} e \code{system}
+nessa ordem, o setor pós-selecionado $\ket{0\cdots0}_{\text{sel}}\ket{0}_{\text{anc}}\ket{i}_{\text{sys}}$
+corresponde exatamente às chaves $0,\dots,2^s-1$ do \code{dump}.
+\begin{lstlisting}
+process = Process(simulator="dense v2", num_qubits=s + 1 + a)
+selector = process.alloc(a); ancilla = process.alloc(); system = process.alloc(s)
+...
+state = dump(selector + ancilla + system).states
+amplitudes = np.array([state.get(i, 0j) for i in range(2 ** s)])
+\end{lstlisting}
+\code{dump} só existe no simulador. Em hardware, o mesmo setor seria estimado por amostragem
+(\code{sample}) com pós-seleção.
+
+\subsection*{2.2 \code{qulib.prepare.state}: codificar o vetor $b$}
+\begin{lstlisting}
+prepare.state(rhs.tolist(), system)   # |b> normalizado no registrador system
+\end{lstlisting}
+
+\subsection*{2.3 \code{with control(q == k)}: fase em um único estado da base}
+Comparar um \code{Quant} com um inteiro cria o controle ``o registrador vale $k$''.
+Com \code{around}, a mesma função marca qualquer estado $\ket{k}$ com fase $-1$:
+\begin{lstlisting}
+def flip_basis_state_sign(index, qubits):
+    target, controls = qubits[-1], qubits[:-1]
+    with around(I if index & 1 else X, target):      # leva o bit alvo para 1
+        with control(controls == index >> 1):
+            Z(target)                                # Z troca o sinal de |1>
+\end{lstlisting}
+
+\subsection*{2.4 \code{with around} + \code{adj}: reflexão de Householder}
+\code{with around(U, ...)} aplica $U$, executa o bloco e aplica $U^\dagger$ (computar, agir, desfazer).
+Se $P\ket{0}=\ket{v}$, então $P\,Z_0\,P^\dagger = I - 2\ket{v}\bra{v}$, em que $Z_0$ troca o sinal de $\ket{0}$:
+\begin{lstlisting}
+def reflect_about(vector, qubits):
+    with around(adj(prepare.state), vector.tolist(), qubits):
+        flip_basis_state_sign(0, qubits)
+\end{lstlisting}
+A matriz $V^{\top}$, que leva à base própria de $A$, é um produto dessas reflexões. O caminho de volta
+($V$) usa as mesmas reflexões em ordem inversa. A fase global de \code{prepare.state} se cancela em
+$P\,Z_0\,P^\dagger$, por isso o resultado é exato.
+
+\subsection*{2.5 \code{with obs()} + \code{evolve}: o SELECT como Hamiltoniano}
+Na base própria, o SELECT aplica na ancilla $R_Y(2\theta_k)$ quando o sistema está em $\ket{k}$.
+Isso é a evolução de um Hamiltoniano diagonal no sistema:
+\[
+  H = \sum_k \theta_k \ket{k}\bra{k}\otimes Y = \sum_m \alpha_m\, Z^{m}\otimes Y,
+  \qquad e^{-iH} = \bigoplus_k R_Y(2\theta_k),
+\]
+em que $Z^m$ é o produto dos $Z$ nos bits de $m$ e $\alpha = \mathrm{WHT}(\theta)/2^s$ (transformada de
+Walsh--Hadamard, função \code{walsh\_weights}). Todos os termos comutam, então \code{evolve} é exato,
+sem erro de Trotter. Dentro de \code{with obs()}, os operadores de Pauli viram observáveis que podem ser
+somados e multiplicados:
+\begin{lstlisting}
+with obs():
+    hamiltonian = 0
+    for mask, weight in enumerate(self.rotation_weights):
+        term = Y(ancilla)
+        for bit in range(width):
+            if (mask >> (width - 1 - bit)) & 1:
+                term = Z(system[bit]) * term
+        hamiltonian = hamiltonian + float(weight) * term
+\end{lstlisting}
+O Ket decompõe cada termo em escadas de CNOT em torno de uma rotação na ancilla (figura 09).
+As potências da caminhada $W = R_Y(4\theta)$ são o mesmo Hamiltoniano escalado e controlado por
+um bit do selector:
+\begin{lstlisting}
+Z(ancilla)
+evolve(rotation)                                   # U = RY(2 theta) Z
+for bit in range(a):
+    with control(selector[a - 1 - bit]):
+        evolve(rotation * float(2 * (1 << bit)))   # W ** (2 ** bit)
+\end{lstlisting}
+
+\subsection*{2.6 \code{with around(prepare.state, ...)}: PREP~\dots~PREP$^\dagger$ do LCU}
+O selector recebe as amplitudes $\sqrt{|c_j|/\sum|c_j|}$ durante o SELECT. Os coeficientes negativos
+recebem fase $-1$ no seu estado do selector:
+\begin{lstlisting}
+with around(prepare.state, self.selector_amplitudes, selector):
+    ...                                            # SELECT (2.5)
+    for index in self.negative_branches:
+        flip_basis_state_sign(index, selector)
+\end{lstlisting}
+
+\subsection*{2.7 \code{process.gates()}: inspecionar o circuito}
+\code{process.gates()} devolve a lista de portas nativas, com alvo e controles. A demo do notebook 04
+conta as portas por etapa, e o \code{06\_figures} desenha um trecho do SELECT.
+\textbf{Atenção:} o Ket registra o corpo de um \code{around} só quando o bloco fecha. Por isso, as
+fronteiras do SELECT são localizadas depois, como as portas que tocam a ancilla.
+
+\section*{3. Antes e depois}
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.6cm}p{5.6cm}p{5.6cm}@{}}
+\toprule
+Etapa & Versão porta a porta (anterior) & Versão idiomática (atual)\\
+\midrule
+Reflexões & síntese manual de ângulos $R_Y$, ordem de Gray, sanduíche $X\,P\,X$ &
+  \code{around(adj(prepare.state))} + \code{flip\_basis\_state\_sign}\\
+Rotações por autovalor & $R_Y$ multicontrolados por máscara de bits &
+  \code{obs()} + \code{evolve(H)}, exato\\
+PREP / PREP$^\dagger$ & \code{prepare} e \code{adj(prepare)} escritos à mão &
+  \code{with around(prepare.state, ...)}\\
+Sinais de $c_j$ & $X$--$Z$--$X$ controlado & \code{control(q == k)} dentro de \code{around}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{4. Validação e recursos}
+
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+  \item As duas versões ficam a $\sim 10^{-7}$ da soma de Chebyshev calculada com NumPy, tanto na instância de 12
+    quanto na de 86 candidatos. É o mesmo nível de erro do simulador, então as versões são equivalentes.
+  \item Na instância de 12 candidatos, a fidelidade média com \code{np.linalg.solve} é $0{,}9999999982$. Nas três instâncias, o QADMM\_ket escolhe os mesmos
+    fornecedores que o ADMM clássico. Nas instâncias de 12 e 26 candidatos, o gap para o ótimo
+    exato (enumeração) é 0\%.
+  \item O CI do GitHub roda todos os notebooks a cada push e confere portfólios e objetivos.
+\end{itemize}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Instância & qubits & $\kappa$ sem $\rho I$ & $\kappa$ ADMM & redução & grau & portas (1 solve)\\
+\midrule
+12 candidatos & 10 & 45,1 & 3,21 & 14,0$\times$ & 33 & 2\,227\\
+26 candidatos & 11 & 78,2 & 4,88 & 16,0$\times$ & 51 & 7\,270\\
+86 candidatos & 15 & 237,9 & 13,28 & 17,9$\times$ & 135 & 44\,339\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+O termo $\rho I$ do ADMM reduz $\kappa$ em 14 a 18 vezes. O grau do polinômio cresce com
+$\kappa\log(1/\varepsilon)$, então essa redução mantém o circuito raso. A versão idiomática usa cerca de 37\%
+mais portas que a porta a porta, mas no SELECT só aparecem portas com no máximo um controle.
+
+\section*{5. Para estudar}
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+  \item Tutorial do Ket, Parte I: §9 \code{adj}, §10 \code{with around}, §7 \code{control}/\code{ctrl},
+    §16 \code{qulib.prepare}, \code{qulib.gate\_count} e \code{evolve} (prévia da Parte II).
+  \item Tutorial do Ket, Parte II: Hamiltonianos escritos com \code{obs} (QAOA, FALQON).
+  \item Notebook \code{04\_qadmm\_ket}: a seção \emph{Demo} percorre um solve passo a passo e compara com NumPy.
+  \item N.~Nikmehr, P.~Zhang e M.~A.~Bragin, \emph{Quantum distributed unit commitment: An application in
+    microgrids}, IEEE Trans. Power Systems 37(5), 2022 (QADMM).
+\end{itemize}
+
+\end{document}

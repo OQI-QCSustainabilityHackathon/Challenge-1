@@ -6,7 +6,7 @@ EVENT_LINE: "Quantum Computing Applications for Food Security and Environmental 
 ABOUT: "Quantum and classical approaches to risk-aware supplier selection for public food procurement (PNAE/PAA)."
 COURSE_LINK_BLOCK: '<a href="https://rioquantumhack.com.br/pt/#programme" target="_blank" rel="noopener">Event programme →</a>'
 GITHUB_LINK: https://github.com/OQI-QCSustainabilityHackathon/Challenge-1
-# "Open in Colab" button on the Studies page: repository, branch (or tag) and notebooks folder.
+# "Open in Colab" button on the Solution page: repository, branch (or tag) and notebooks folder.
 COLAB_REPO: OQI-QCSustainabilityHackathon/Challenge-1
 COLAB_REF: main
 COLAB_NOTEBOOKS_DIR: notebooks
