@@ -92,9 +92,9 @@ def admm_loop(ax, solve_title, solve_body, solve_color, solve_fill=CARD, others_
 # ---------------------------------------------------------------- figures
 def pipeline_overview():
     fig, ax = canvas("How the benchmark is organised",
-                     "The notebook folders follow the same flow: one problem, four methods, "
-                     "one evaluation.", BENCH)
-    card(ax, 3, 6, 22, 29, "1_problem", "3 instances: 12, 26 and\n86 candidate suppliers\n\n"
+                     "The notebook folders follow the same flow: one problem, three classical and "
+                     "three quantum methods, one evaluation.", BENCH)
+    card(ax, 3, 3, 22, 32, "1_problem", "3 instances: 12, 26 and\n86 candidate suppliers\n\n"
          "Objective (maximize)\n$J(x)=\\mu^\\top x-\\frac{\\lambda}{2}x^\\top\\Sigma x$\n\n"
          "Exact crop quotas\n$Cx = q,\\ x \\in \\{0,1\\}^N$", PROBLEM)
     card(ax, 30, 19, 40, 16, "2_classical", None, ADMM, fill="#eef3fb", edge="#c9d8ef")
@@ -103,19 +103,20 @@ def pipeline_overview():
             ("03 ADMM", "relax + NumPy\nlinear solves", ADMM),
             ("04 Exact MILP", "proven optimum\n(HiGHS)", MILP))):
         card(ax, 31.5 + i * 12.8, 20.5, 11.8, 10, name, body, color, size=10.5, title_size=11.5)
-    card(ax, 30, 6, 40, 11, "3_quantum", None, QUANTUM, fill="#f3eefa", edge="#ddd0f0")
-    card(ax, 44.3, 6.9, 11.8, 7.2, None, None)
-    ax.text(45.7, 12.6, "05 QADMM_ket", fontsize=11.5, fontweight="bold", color=QUANTUM, va="top")
-    ax.text(45.7, 9.9, "ADMM with a Ket\ncircuit as the solve", fontsize=10.5, color=INK, va="top")
-    card(ax, 75, 6, 22, 29, "4_benchmark", "06 Runner\nsame instances, same\nevaluation for every\n"
-         "method; gap to the\nproven optimum\n\n07 Figures\nportfolios, drought\nlosses, circuit size",
-         BENCH)
+    card(ax, 30, 3, 40, 14.5, "3_quantum", None, QUANTUM, fill="#f3eefa", edge="#ddd0f0")
+    for i, (name, body) in enumerate((("05 QADMM_ket", "Ket solve inside\nADMM · log₂N qubits"),
+                                      ("06 QAOA_ket", "binary QAOA\n1 qubit/supplier"),
+                                      ("07 PCE_ket", "correlator code\n≈ √N qubits"))):
+        card(ax, 31.5 + i * 12.8, 4, 11.8, 9.5, name, body, QUANTUM, size=10, title_size=11)
+    card(ax, 75, 3, 22, 32, "4_benchmark", "08 Runner\nsame instances, same\nevaluation for every\n"
+         "method; gap to the\nproven optimum, before\nand after the polish\n\n"
+         "09 Figures\nportfolios, drought\nlosses, circuit size", BENCH)
     arrow(ax, (25, 27), (30, 27))
-    arrow(ax, (25, 12), (30, 12))
+    arrow(ax, (25, 10), (30, 10))
     arrow(ax, (70, 27), (75, 27))
-    arrow(ax, (70, 12), (75, 12))
-    footer(ax, "00_full_benchmark runs all of it. Each numbered notebook explains one box "
-               "and ends with the same results table.")
+    arrow(ax, (70, 10), (75, 10))
+    ax.text(97, 1.0, "00_full_benchmark runs all of it; every method notebook ends with the same "
+            "results table.", fontsize=10.5, color=MUTED, ha="right", va="center", style="italic")
     save(fig, "pipeline_overview.png")
 
 
@@ -258,6 +259,87 @@ def method_qadmm_ket():
     save(fig, "method_qadmm_ket.png")
 
 
+def method_qaoa_ket():
+    fig, ax = canvas("QAOA_ket: one qubit per supplier, sample whole portfolios",
+                     "The quantum alternating operator ansatz keeps every sample inside the crop "
+                     "quotas.", QUANTUM)
+    card(ax, 3, 5, 58, 30, "Circuit on the 12-candidate instance", None, QUANTUM)
+    for c, (crop, quota) in enumerate((("beans", 1), ("maize", 1), ("cassava", 2))):
+        top = 28.5 - c * 6.6
+        for k in range(4):
+            ax.plot([11.5, 59], [top - k * 1.3] * 2, color="#cbbde6", lw=1.0, zorder=1)
+        ax.text(11, top - 2.0, f"{crop}\n4 qubits", fontsize=9, color=QUANTUM, ha="right", va="center")
+        ax.add_patch(FancyBboxPatch((12.2, top - 4.6), 6.2, 5.2, boxstyle="round,pad=0,rounding_size=0.4",
+                                    facecolor="white", edgecolor=QUANTUM, lw=1.3, zorder=2))
+        ax.text(15.3, top - 2.0, f"Dicke\nchoose {quota}", fontsize=8.6, ha="center", va="center",
+                zorder=3)
+        for layer in range(3):
+            x = 27.0 + layer * 11.0
+            ax.add_patch(FancyBboxPatch((x, top - 4.6), 4.4, 5.2, boxstyle="round,pad=0,rounding_size=0.4",
+                                        facecolor="#f7f3fd", edgecolor=QUANTUM, lw=1.1, zorder=2))
+            ax.text(x + 2.2, top - 2.0, "XY\nmix", fontsize=8.4, ha="center", va="center", zorder=3)
+    for layer in range(3):
+        x = 21.0 + layer * 11.0
+        ax.add_patch(FancyBboxPatch((x, 10.3), 5.2, 19.2, boxstyle="round,pad=0,rounding_size=0.4",
+                                    facecolor="white", edgecolor=QUANTUM, lw=1.3, zorder=2))
+        ax.text(x + 2.6, 20.0, f"cost\n$e^{{-i\\gamma_{layer + 1} H_C}}$", fontsize=8.6,
+                ha="center", va="center", zorder=3)
+    ax.add_patch(FancyBboxPatch((55.0, 10.3), 4.2, 19.2, boxstyle="round,pad=0,rounding_size=0.4",
+                                facecolor=QUANTUM, edgecolor=QUANTUM, lw=1.3, zorder=2))
+    ax.text(57.1, 20.0, "sample", fontsize=8.6, ha="center", va="center", color="white",
+            rotation=90, zorder=3)
+    ax.text(4.4, 7.3, "$H_C=-J(x)$ with $B=(1-Z)/2$ · 3 layers · COBYLA tunes 6 angles · "
+            "2048 samples", fontsize=10, color=INK, va="center")
+    card(ax, 65, 5, 32, 30, "What it buys, what it costs",
+         "+ attacks the binary problem itself\n+ every sample meets the quotas\n"
+         "+ the optimum appears about 20×\n   more often than a uniform guess\n\n"
+         "− one qubit per supplier: 12, 26, 86\n− 26 and 86 qubits are beyond a\n"
+         "   state-vector simulator: only the\n   12-candidate instance runs here", QUANTUM, size=11)
+    footer(ax, "Ket: qulib.prepare.dicke, Hamiltonians with obs and B, evolve for each layer, "
+               "exp_value and sample.")
+    save(fig, "method_qaoa_ket.png")
+
+
+def method_pce_ket():
+    fig, ax = canvas("PCE_ket: each supplier is a two-qubit correlator · 9 qubits for 86 suppliers",
+                     "Pauli-correlation encoding: supplier i is chosen when its correlator "
+                     "⟨P_a P_b⟩ is large, P ∈ {Z, X, Y}.", QUANTUM)
+    card(ax, 3, 5, 27, 30, "1 · Encode", None, QUANTUM)
+    labels = ["Z0Z1", "Z0Z2", "Z0Z3", "Z1Z2", "Z1Z3", "Z2Z3",
+              "X0X1", "X0X2", "X0X3", "X1X2", "X1X3", "X2X3"]
+    for k, label in enumerate(labels):
+        row, col = divmod(k, 3)
+        x, y = 4.4 + col * 8.4, 26.6 - row * 4.4
+        ax.add_patch(FancyBboxPatch((x, y), 7.6, 3.4, boxstyle="round,pad=0,rounding_size=0.4",
+                                    facecolor="#f3eefa", edgecolor="none"))
+        ax.text(x + 3.8, y + 1.7, f"s{k + 1} ↔ {label}", fontsize=9, ha="center", va="center", color=INK)
+    ax.text(4.4, 7.6, "12 suppliers on 4 qubits:\n$3\\binom{n}{2}$ correlators on $n$ qubits",
+            fontsize=10, color=INK, va="center")
+    card(ax, 33, 5, 30, 30, "2 · Train in Ket",
+         "Layers of $R_Y$, $R_Z$ and a $CZ$ ring\n\n"
+         "$x_i = \\frac{1}{2}\\,(1 + \\tanh \\alpha\\langle\\Pi_i\\rangle)$\n"
+         "loss $= -J(x)$ + quota penalty\n\n"
+         "Exact gradient from one observable\n$H_w = \\Sigma_i\\, w_i \\Pi_i$ in a\n"
+         "Process(gradient=True)\n\nRound to the quotas → portfolio", QUANTUM, size=10.5)
+    card(ax, 66, 5, 31, 30, "3 · Qubits needed", None, QUANTUM)
+    for r, (n, pce) in enumerate(((12, 4), (26, 5), (86, 9))):
+        y = 25.5 - r * 6.8
+        ax.text(67.5, y + 2.0, f"{n} suppliers", fontsize=10.5, color=INK, va="center")
+        ax.add_patch(FancyBboxPatch((67.5, y - 1.0), 17 * n / 86, 1.6,
+                                    boxstyle="round,pad=0,rounding_size=0.3", facecolor="#d5dbe3",
+                                    edgecolor="none"))
+        ax.add_patch(FancyBboxPatch((67.5, y - 3.0), 17 * pce / 86, 1.6,
+                                    boxstyle="round,pad=0,rounding_size=0.3", facecolor=QUANTUM,
+                                    edgecolor="none"))
+        ax.text(68.2 + 17 * n / 86, y - 0.2, f"{n} one per supplier", fontsize=8.6, color=MUTED,
+                va="center")
+        ax.text(68.2 + 17 * pce / 86, y - 2.2, f"{pce} PCE", fontsize=8.6, color=QUANTUM,
+                va="center", fontweight="bold")
+    footer(ax, "Sciorilli et al., 2024 · presented at the ICTP-SAIFR NISQ school, 2026. "
+               "Optimum before any polish on the 12- and 26-candidate instances.")
+    save(fig, "method_pce_ket.png")
+
+
 if __name__ == "__main__":
     pipeline_overview()
     method_problem()
@@ -265,3 +347,5 @@ if __name__ == "__main__":
     method_admm()
     method_exact_milp()
     method_qadmm_ket()
+    method_qaoa_ket()
+    method_pce_ket()

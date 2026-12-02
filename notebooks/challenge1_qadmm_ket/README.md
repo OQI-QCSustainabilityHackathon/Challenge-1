@@ -13,10 +13,12 @@ and the figures. The numbered folders explain each part.
   03_admm.ipynb                  baseline: same ADMM, KKT solve with NumPy
   04_exact_milp.ipynb            reference: proven optimum with HiGHS
 3_quantum/
-  05_qadmm_ket.ipynb             Ket circuit for the KKT solve inside ADMM
+  05_qadmm_ket.ipynb             Ket circuit for the KKT solve inside ADMM (log2 N qubits)
+  06_qaoa_ket.ipynb              QAOA on the binary problem, one qubit per supplier
+  07_pce_ket.ipynb               improved: Pauli-correlation encoding, about sqrt(N) qubits
 4_benchmark/
-  06_runner.ipynb                one protocol for every method, gap, CSV export
-  07_figures.ipynb               figures 01–08 and the Ket circuit diagram
+  08_runner.ipynb                one protocol for every method, gaps, CSV export
+  09_figures.ipynb               figures 01–08 and the Ket circuit diagram
 data/  assets/  comparison_results/  nb_loader.py  requirements.txt
 ```
 
@@ -28,20 +30,23 @@ the other notebooks resolve the same way in Colab, Jupyter and CI. In Colab it
 first clones the repository into `/content/Challenge-1` and installs
 `requirements.txt` when Ket is missing.
 
-`00_full_benchmark` loads notebooks 01–07 with `load_notebooks` from
+`00_full_benchmark` loads notebooks 01–09 with `load_notebooks` from
 `nb_loader.py`. It runs their code cells in the current kernel, like IPython's
 `%run`, and skips the cells tagged `project-setup`, `standalone-setup`,
 `method-visual`, `pipeline-visual`, `demo` and `method-results`.
 
-Each of notebooks 01–07 can also be opened on its own. Its `standalone-setup`
-cell loads the notebooks it builds on. Notebooks 01–05 have a demo with the
+Each of notebooks 01–09 can also be opened on its own. Its `standalone-setup`
+cell loads the notebooks it builds on. Notebooks 01–07 have a demo with the
 method's own diagnostics (KKT size and condition number, qubits and gates,
 linearized pairs); in `05_qadmm_ket` it follows one KKT solve through the Ket
 circuit and compares it with NumPy.
 
-The method notebooks 02–05 then close with the same results table: their method
+The method notebooks 02–07 then close with the same results table: their method
 on the three standard instances next to the Exact MILP rows, with the gap to the
-proven optimum. `00_full_benchmark` shows that table with every method.
+proven optimum before and after the shared same-crop swaps. `00_full_benchmark`
+shows that table with every method. On these instances the swaps alone reach the
+optimum from any start, so the before-polish gap is the column that separates methods.
+QAOA_ket needs one qubit per supplier and is recorded as not run above 16 qubits.
 
 The 232-candidate instances can be enabled by editing `INSTANCES` in
 `00_full_benchmark`. The figures and CSV results are also in `comparison_results/`.
@@ -68,8 +73,8 @@ earlier Drive-based launcher. It runs the old ZIP with the earlier file names.
 
 ## Presentation graphics
 
-Each notebook from 00 to 05 opens with an **At a glance** figure right after its
-header. The six PNGs in `assets/` are drawn by `assets/make_method_figures.py`
+Each notebook from 00 to 07 opens with an **At a glance** figure right after its
+header. The eight PNGs in `assets/` are drawn by `assets/make_method_figures.py`
 (matplotlib; the problem and Greedy figures read `data/instance_small.xlsx`).
 Run `python assets/make_method_figures.py` from this folder to redraw them.
 
