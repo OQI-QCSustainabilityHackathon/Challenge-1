@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 30
     defaults:
       run:
-        working-directory: notebooks/qadmm_ket_colab_ilustrado
+        working-directory: notebooks/challenge1_qadmm_ket
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,7 +36,8 @@ jobs:
       - name: Run every notebook from a clean kernel
         run: |
           mkdir -p "$RUNNER_TEMP/executed"
-          for nb in 0*.ipynb; do
+          # Each notebook starts in its own subfolder; its project-setup cell moves to this folder.
+          find . -name '*.ipynb' -not -path '*/.ipynb_checkpoints/*' | sort | while read -r nb; do
             echo "::group::$nb"
             jupyter nbconvert --to notebook --execute \
               --ExecutePreprocessor.timeout=1800 \

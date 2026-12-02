@@ -1,6 +1,6 @@
 """Compare a fresh benchmark run with the results committed to the repository.
 
-Run from the notebook folder after executing 00_start_here.ipynb. Runtimes and
+Run from the project folder after executing 00_full_benchmark.ipynb. Runtimes and
 simulator round-off may differ between machines; the selected portfolios,
 their objective values and quota feasibility must not.
 """

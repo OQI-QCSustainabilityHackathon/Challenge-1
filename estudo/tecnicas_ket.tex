@@ -37,7 +37,7 @@
 {\color{evDeep}\Large\bfseries Técnicas da linguagem Ket no QADMM\_ket}\\[2pt]
 {\color{evOrange}\rule{\linewidth}{1.2pt}}\\
 {\small COMAN · Challenge 1 · Quantum Computing and Sustainability: Hackathon \& Workshop '26.
-Código: \code{notebooks/qadmm\_ket\_colab\_ilustrado/04\_qadmm\_ket.ipynb} ·
+Código: \code{notebooks/challenge1\_qadmm\_ket/3\_quantum/05\_qadmm\_ket.ipynb} ·
 \code{ket-lang 0.10.4.2}}
 
 \section*{1. O que o circuito resolve}
@@ -142,8 +142,8 @@ with around(prepare.state, self.selector_amplitudes, selector):
 \end{lstlisting}
 
 \subsection*{2.7 \code{process.gates()}: inspecionar o circuito}
-\code{process.gates()} devolve a lista de portas nativas, com alvo e controles. A demo do notebook 04
-conta as portas por etapa, e o \code{06\_figures} desenha um trecho do SELECT.
+\code{process.gates()} devolve a lista de portas nativas, com alvo e controles. A demo do notebook 05
+conta as portas por etapa, e o \code{07\_figures} desenha um trecho do SELECT.
 \textbf{Atenção:} o Ket registra o corpo de um \code{around} só quando o bloco fecha. Por isso, as
 fronteiras do SELECT são localizadas depois, como as portas que tocam a ancilla.
 
@@ -199,7 +199,7 @@ mais portas que a porta a porta, mas no SELECT só aparecem portas com no máxim
   \item Tutorial do Ket, Parte I: §9 \code{adj}, §10 \code{with around}, §7 \code{control}/\code{ctrl},
     §16 \code{qulib.prepare}, \code{qulib.gate\_count} e \code{evolve} (prévia da Parte II).
   \item Tutorial do Ket, Parte II: Hamiltonianos escritos com \code{obs} (QAOA, FALQON).
-  \item Notebook \code{04\_qadmm\_ket}: a seção \emph{Demo} percorre um solve passo a passo e compara com NumPy.
+  \item Notebook \code{05\_qadmm\_ket}: a seção \emph{Demo} percorre um solve passo a passo e compara com NumPy.
   \item N.~Nikmehr, P.~Zhang e M.~A.~Bragin, \emph{Quantum distributed unit commitment: An application in
     microgrids}, IEEE Trans. Power Systems 37(5), 2022 (QADMM).
 \end{itemize}
