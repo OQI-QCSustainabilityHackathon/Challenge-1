@@ -1,15 +1,131 @@
 # Shown on the site's References page (title, url, author, year, note, image_url).
+# Order: methods by notebook (01 → 07), the Ket platform, limits of quantum speedups, then the event.
 references:
-  - title: "Quantum distributed unit commitment: An application in microgrids"
-    url: https://doi.org/10.1109/TPWRS.2022.3141794
-    author: N. Nikmehr, P. Zhang, and M. A. Bragin
-    year: 2022
-    note: "IEEE Transactions on Power Systems, vol. 37, no. 5, pp. 3592–3603. Quantum ADMM (QADMM) decomposition; open-access copy at https://www.osti.gov/pages/biblio/1890216"
+  # ---------------------------------------------------------------- 01 · problem and risk model
+  - title: "Portfolio Selection"
+    url: https://doi.org/10.1111/j.1540-6261.1952.tb01525.x
+    author: H. Markowitz
+    year: 1952
+    note: "The Journal of Finance 7(1), 77–91. Mean–risk portfolio objective. Used in 01: J(x) = μᵀx − (λ/2) xᵀΣx with a downside (shortfall-only) risk matrix."
+
+  # ---------------------------------------------------------------- 02–04 · classical methods
   - title: "Distributed Optimization and Statistical Learning via the Alternating Direction Method of Multipliers"
     url: https://doi.org/10.1561/2200000016
     author: S. Boyd, N. Parikh, E. Chu, B. Peleato, and J. Eckstein
     year: 2011
-    note: "Foundations and Trends in Machine Learning, vol. 3, no. 1, pp. 1–122. Reference text for ADMM; free copy at https://web.stanford.edu/~boyd/papers/pdf/admm_distr_stats.pdf"
+    note: "Foundations and Trends in Machine Learning, vol. 3, no. 1, pp. 1–122. Used in 03 Classical ADMM and 05 QADMM_ket. Free copy at https://web.stanford.edu/~boyd/papers/pdf/admm_distr_stats.pdf"
+  - title: "Computability of global solutions to factorable nonconvex programs: Part I — Convex underestimating problems"
+    url: https://doi.org/10.1007/BF01580665
+    author: G. P. McCormick
+    year: 1976
+    note: "Mathematical Programming 10, 147–175. McCormick linearization of the products xᵢxⱼ. Used in 04 Exact MILP."
+  - title: "Parallelizing the dual revised simplex method"
+    url: https://doi.org/10.1007/s12532-017-0130-5
+    author: Q. Huangfu and J. A. J. Hall
+    year: 2018
+    note: "Mathematical Programming Computation 10, 119–142. The HiGHS solver, called through scipy.optimize.milp. Used in 04 Exact MILP to prove the optimum."
+
+  # ---------------------------------------------------------------- 05 · QADMM_ket
+  - title: "Quantum distributed unit commitment: An application in microgrids"
+    url: https://doi.org/10.1109/TPWRS.2022.3141794
+    author: N. Nikmehr, P. Zhang, and M. A. Bragin
+    year: 2022
+    note: "IEEE Transactions on Power Systems, vol. 37, no. 5, pp. 3592–3603. Quantum ADMM (QADMM): a quantum linear solver inside ADMM. Used in 05 QADMM_ket. Open-access copy at https://www.osti.gov/pages/biblio/1890216"
+  - title: "Quantum algorithm for linear systems of equations"
+    url: https://doi.org/10.1103/PhysRevLett.103.150502
+    author: A. W. Harrow, A. Hassidim, and S. Lloyd
+    year: 2009
+    note: "Physical Review Letters 103, 150502 (HHL). The original quantum linear-system algorithm behind 05 QADMM_ket."
+  - title: "Hamiltonian simulation using linear combinations of unitary operations"
+    url: https://arxiv.org/abs/1202.5822
+    author: A. M. Childs and N. Wiebe
+    year: 2012
+    note: "Quantum Information & Computation 12, 901–924. The LCU technique (PREP · SELECT · PREP†). Used in 05 QADMM_ket."
+  - title: "Quantum algorithm for systems of linear equations with exponentially improved dependence on precision"
+    url: https://arxiv.org/abs/1511.02306
+    author: A. M. Childs, R. Kothari, and R. D. Somma
+    year: 2017
+    note: "SIAM Journal on Computing 46(6). Chebyshev-polynomial approximation of 1/x applied with LCU. Used in 05 QADMM_ket."
+  - title: "Quantum singular value transformation and beyond: exponential improvements for quantum matrix arithmetics"
+    url: https://arxiv.org/abs/1806.01838
+    author: A. Gilyén, Y. Su, G. H. Low, and N. Wiebe
+    year: 2019
+    note: "STOC 2019. Block encodings and polynomial transformations of a matrix (QSVT). Background for 05 QADMM_ket."
+
+  # ---------------------------------------------------------------- 06 · QAOA_ket
+  - title: "A Quantum Approximate Optimization Algorithm"
+    url: https://arxiv.org/abs/1411.4028
+    author: E. Farhi, J. Goldstone, and S. Gutmann
+    year: 2014
+    note: "QAOA. Used in 06 QAOA_ket."
+  - title: "From the Quantum Approximate Optimization Algorithm to a Quantum Alternating Operator Ansatz"
+    url: https://doi.org/10.3390/a12020034
+    author: S. Hadfield, Z. Wang, B. O'Gorman, E. G. Rieffel, D. Venturelli, and R. Biswas
+    year: 2019
+    note: "Algorithms 12(2), 34. Constraint-preserving mixers and feasible start states. Used in 06 QAOA_ket."
+  - title: "XY mixers: Analytical and numerical results for the quantum alternating operator ansatz"
+    url: https://arxiv.org/abs/1904.09314
+    author: Z. Wang, N. C. Rubin, J. M. Dominy, and E. G. Rieffel
+    year: 2020
+    note: "Physical Review A 101, 012320. XY mixers keep the number of chosen suppliers per crop fixed. Used in 06 QAOA_ket."
+  - title: "Deterministic Preparation of Dicke States"
+    url: https://arxiv.org/abs/1904.07358
+    author: A. Bärtschi and S. Eidenbenz
+    year: 2019
+    note: "FCT 2019. Dicke states as the feasible start state of each crop (qulib.prepare.dicke in Ket). Used in 06 QAOA_ket."
+
+  # ---------------------------------------------------------------- 07 · PCE_ket
+  - title: "Towards large-scale quantum optimization solvers with few qubits"
+    url: https://arxiv.org/abs/2401.09421
+    author: M. Sciorilli, L. Borges, T. L. Patti, D. García-Martín, G. Camilo, A. Anandkumar, and L. Aolita
+    year: 2024
+    note: "Pauli-correlation encoding (PCE): N binary variables in about √N qubits. Used in 07 PCE_ket. Also presented as a poster (C. A. do Amaral, UFSC) at the ICTP-SAIFR School on Quantum Simulation in the NISQ Era, 2026."
+  - title: "Quantum circuit learning"
+    url: https://arxiv.org/abs/1803.00745
+    author: K. Mitarai, M. Negoro, M. Kitagawa, and K. Fujii
+    year: 2018
+    note: "Physical Review A 98, 032309. Parameter-shift gradients of circuit expectation values. Used in 07 PCE_ket through Ket's Process(gradient=True)."
+  - title: "Evaluating analytic gradients on quantum hardware"
+    url: https://arxiv.org/abs/1811.11184
+    author: M. Schuld, V. Bergholm, C. Gogolin, J. Izaac, and N. Killoran
+    year: 2019
+    note: "Physical Review A 99, 032331. General parameter-shift rule. Used in 07 PCE_ket."
+
+  # ---------------------------------------------------------------- Ket platform
+  - title: "Ket Quantum Programming"
+    url: https://doi.org/10.1145/3474224
+    author: E. C. R. Rosa and R. de Santiago
+    year: 2022
+    note: "ACM Journal on Emerging Technologies in Computing Systems 18(1), 1–25. The Ket language and the KBW simulator used in 05, 06 and 07. Project site: https://quantumket.org"
+  - title: "Optimizing Gate Decomposition for High-Level Quantum Programming"
+    url: https://quantum-journal.org/papers/q-2025-03-12-1659/
+    author: E. C. R. Rosa, E. I. Duzzioni, and R. de Santiago
+    year: 2025
+    note: "Quantum 9, 1659. How Ket decomposes controlled and around-blocks into native gates, as counted in 05 QADMM_ket."
+  - title: "Quantum Programming with Ket, Part 1: The Basics"
+    url: https://bit.ly/3Wmsl9F
+    author: Pre-hackathon training
+    year: 2026
+    note: "Tutorial notebook. Sections used: control, adj, with around, exp_value, qulib.prepare."
+  - title: "Quantum Programming with Ket, Part 2: Quantum Optimization"
+    url: https://bit.ly/4BDvkKV
+    author: Pre-hackathon training
+    year: 2026
+    note: "Tutorial notebook. Sections used: QAOA, the binary observable B, Dicke states and XY mixers (06 QAOA_ket)."
+
+  # ---------------------------------------------------------------- limits of quantum speedups
+  - title: "Read the fine print"
+    url: https://doi.org/10.1038/nphys3272
+    author: S. Aaronson
+    year: 2015
+    note: "Nature Physics 11, 291–293. Conditions for a real speedup from quantum linear solvers: state preparation, block encoding and readout. Context for the discussion of 05 QADMM_ket."
+  - title: "A quantum-inspired classical algorithm for recommendation systems"
+    url: https://arxiv.org/abs/1807.04271
+    author: E. Tang
+    year: 2019
+    note: "STOC 2019. Dequantization: for low-rank data classical sampling matches quantum linear algebra. Relevant because the risk matrix has rank at most 35."
+
+  # ---------------------------------------------------------------- event
   - title: "Programme — Quantum Computing and Sustainability: Hackathon & Workshop '26"
     url: https://rioquantumhack.com.br/pt/#programme
     author: CBPF · Open Quantum Institute

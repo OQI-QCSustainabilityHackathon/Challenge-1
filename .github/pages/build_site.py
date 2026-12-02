@@ -687,20 +687,29 @@ def collect_tree(src: Path, out: Path, execute: bool, changed_notebooks: set[str
 
             css = """
         <style id="wide-notebook">
-        /* navigation badges (shields.io) side by side, like a menu bar */
-        .rendered_html a > img[src*="img.shields.io"] {
-        display: inline-block !important;
-        margin: 0 2px 0 0 !important;
-        vertical-align: middle;
-        }
-        .rendered_html p:has(> a > img[src*="img.shields.io"]) {
+        /* navigation bar: notebook badges drawn locally (no external images) */
+        .rendered_html p:has(> a.nav-badge) {
         text-align: center !important;
-        text-indent: 0 !important;  /* no paragraph indent: a menu bar, not text */
+        text-indent: 0 !important;  /* a menu bar, not a paragraph */
         margin: 0 0 0.8em 0 !important;
-        white-space: nowrap;      /* one line; scrolls sideways on narrow screens */
+        white-space: nowrap;        /* one line; scrolls sideways on narrow screens */
         overflow-x: auto;
         line-height: 1.2;
         padding-bottom: 2px;
+        }
+        .rendered_html a.nav-badge {
+        display: inline-flex;
+        margin: 0 2px;
+        vertical-align: middle;
+        text-decoration: none !important;
+        font: 11px/1 Verdana, "DejaVu Sans", sans-serif;
+        }
+        .rendered_html a.nav-badge span {
+        padding: 4px 6px;
+        color: #fff !important;
+        }
+        .rendered_html a.nav-badge:hover {
+        filter: brightness(1.18);
         }
 
         /* make nbconvert classic use full width */
@@ -1147,6 +1156,16 @@ def collect_tree(src: Path, out: Path, execute: bool, changed_notebooks: set[str
             rendered = re.sub(
                 r'<a href="(https?://[^"]+)"(?![^>]*\btarget=)',
                 r'<a href="\1" target="_blank" rel="noopener"',
+                rendered,
+            )
+            # Navigation badges come from shields.io in the notebooks (so they work on
+            # GitHub and Colab). On the site, draw them locally so they appear at once.
+            rendered = re.sub(
+                r'<a href="([^"]+)"><img alt="(\d\d) ([^"]*)" src="https://img\.shields\.io/badge/'
+                r'[^"]*?-([0-9a-fA-F]{6})\?style=flat-square&amp;labelColor=([0-9a-fA-F]{6})"\s*/?></a>',
+                lambda m: (f'<a class="nav-badge" href="{m.group(1)}">'
+                           f'<span style="background:#{m.group(5)}">{m.group(2)}</span>'
+                           f'<span style="background:#{m.group(4)}">{m.group(3)}</span></a>'),
                 rendered,
             )
             out_html.write_text(rendered, encoding="utf-8")

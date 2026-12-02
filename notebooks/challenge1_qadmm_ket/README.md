@@ -6,6 +6,8 @@ and the figures. The numbered folders explain each part.
 
 ```
 00_full_benchmark.ipynb          runs everything, tables and figures
+08_runner.ipynb                  one protocol for every method, gaps, CSV export
+09_figures.ipynb                 figures 01–08 and the Ket circuit diagram
 1_problem/
   01_data_and_risk_model.ipynb   instances, downside risk, evaluation, quota recovery
 2_classical/
@@ -16,9 +18,6 @@ and the figures. The numbered folders explain each part.
   05_qadmm_ket.ipynb             Ket circuit for the KKT solve inside ADMM (log2 N qubits)
   06_qaoa_ket.ipynb              QAOA on the binary problem, one qubit per supplier
   07_pce_ket.ipynb               improved: Pauli-correlation encoding, about sqrt(N) qubits
-4_benchmark/
-  08_runner.ipynb                one protocol for every method, gaps, CSV export
-  09_figures.ipynb               figures 01–08 and the Ket circuit diagram
 data/  assets/  comparison_results/  nb_loader.py  requirements.txt
 ```
 

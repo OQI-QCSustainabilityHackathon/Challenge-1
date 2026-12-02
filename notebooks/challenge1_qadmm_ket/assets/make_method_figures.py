@@ -93,7 +93,7 @@ def admm_loop(ax, solve_title, solve_body, solve_color, solve_fill=CARD, others_
 def pipeline_overview():
     fig, ax = canvas("How the benchmark is organised",
                      "The notebook folders follow the same flow: one problem, three classical and "
-                     "three quantum methods, one evaluation.", BENCH)
+                     "three quantum methods; the benchmark notebooks sit next to 00.", BENCH)
     card(ax, 3, 3, 22, 32, "1_problem", "3 instances: 12, 26 and\n86 candidate suppliers\n\n"
          "Objective (maximize)\n$J(x)=\\mu^\\top x-\\frac{\\lambda}{2}x^\\top\\Sigma x$\n\n"
          "Exact crop quotas\n$Cx = q,\\ x \\in \\{0,1\\}^N$", PROBLEM)
@@ -108,7 +108,7 @@ def pipeline_overview():
                                       ("06 QAOA_ket", "binary QAOA\n1 qubit/supplier"),
                                       ("07 PCE_ket", "correlator code\n≈ √N qubits"))):
         card(ax, 31.5 + i * 12.8, 4, 11.8, 9.5, name, body, QUANTUM, size=10, title_size=11)
-    card(ax, 75, 3, 22, 32, "4_benchmark", "08 Runner\nsame instances, same\nevaluation for every\n"
+    card(ax, 75, 3, 22, 32, "08–09 · benchmark", "08 Runner\nsame instances, same\nevaluation for every\n"
          "method; gap to the\nproven optimum, before\nand after the polish\n\n"
          "09 Figures\nportfolios, drought\nlosses, circuit size", BENCH)
     arrow(ax, (25, 27), (30, 27))
