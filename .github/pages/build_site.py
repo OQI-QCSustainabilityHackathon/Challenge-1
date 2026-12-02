@@ -687,6 +687,22 @@ def collect_tree(src: Path, out: Path, execute: bool, changed_notebooks: set[str
 
             css = """
         <style id="wide-notebook">
+        /* navigation badges (shields.io) side by side, like a menu bar */
+        .rendered_html a > img[src*="img.shields.io"] {
+        display: inline-block !important;
+        margin: 0 2px 0 0 !important;
+        vertical-align: middle;
+        }
+        .rendered_html p:has(> a > img[src*="img.shields.io"]) {
+        text-align: center !important;
+        text-indent: 0 !important;  /* no paragraph indent: a menu bar, not text */
+        margin: 0 0 0.8em 0 !important;
+        white-space: nowrap;      /* one line; scrolls sideways on narrow screens */
+        overflow-x: auto;
+        line-height: 1.2;
+        padding-bottom: 2px;
+        }
+
         /* make nbconvert classic use full width */
         #notebook-container {
         width: 100% !important;

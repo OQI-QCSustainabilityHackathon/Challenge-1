@@ -53,8 +53,8 @@ The 232-candidate instances can be enabled by editing `INSTANCES` in
 
 ## Colab
 
-Every notebook has an **Open in Colab** badge, and the Solution page of the
-website has a Colab button under the view controls for the notebook on screen.
+The Solution page of the website has an **Open in Colab** button under the view
+controls; it opens the notebook on screen straight from GitHub.
 
 To freeze what reviewers run, create a tag and set `REPO_REF` in the
 `project-setup` cells and `COLAB_REF` in `.github/pages/website.yml` to it.
