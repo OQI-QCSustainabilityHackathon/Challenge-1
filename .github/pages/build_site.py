@@ -1261,7 +1261,6 @@ def build_pitch_assets(remote_url: str) -> str:
     return f"""<div class="pitch-head"><h1>Pitch</h1>
 <div class="pitch-actions">
 <button class="pitch-open" type="button" data-target="new">Open PDF in a new tab</button>
-<button class="pitch-open pitch-open--ghost" type="button" data-target="here">Open PDF here</button>
 </div></div>
 <div id="pitch-slides" class="pitch-slides" data-src="{html.escape(remote_url)}"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
