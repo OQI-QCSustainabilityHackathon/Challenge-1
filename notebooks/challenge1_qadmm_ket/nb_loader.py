@@ -12,7 +12,7 @@ import nbformat
 from IPython import get_ipython
 
 # Cells with these tags only run when their notebook is opened directly.
-SKIP_TAGS = {"project-setup", "colab-setup", "standalone-setup", "method-visual", "pipeline-visual", "demo"}
+SKIP_TAGS = {"project-setup", "colab-setup", "standalone-setup", "method-visual", "pipeline-visual", "demo", "method-results"}
 
 
 def load_notebooks(*names: str) -> None:

@@ -11,6 +11,10 @@ instance_small,QADMM_ket,26011-beans
 instance_small,QADMM_ket,26001-maize
 instance_small,QADMM_ket,26001-cassava
 instance_small,QADMM_ket,26011-cassava
+instance_small,Exact MILP,26011-beans
+instance_small,Exact MILP,26001-maize
+instance_small,Exact MILP,26001-cassava
+instance_small,Exact MILP,26011-cassava
 instance_medium,Greedy,26001-beans
 instance_medium,Greedy,26011-beans
 instance_medium,Greedy,26001-maize
@@ -32,6 +36,13 @@ instance_medium,QADMM_ket,26011-maize
 instance_medium,QADMM_ket,26001-cassava
 instance_medium,QADMM_ket,26008-cassava
 instance_medium,QADMM_ket,26011-cassava
+instance_medium,Exact MILP,26001-beans
+instance_medium,Exact MILP,26011-beans
+instance_medium,Exact MILP,26001-maize
+instance_medium,Exact MILP,26011-maize
+instance_medium,Exact MILP,26001-cassava
+instance_medium,Exact MILP,26008-cassava
+instance_medium,Exact MILP,26011-cassava
 full_database,Greedy,25007-beans
 full_database,Greedy,26001-beans
 full_database,Greedy,26003-beans
@@ -77,3 +88,18 @@ full_database,QADMM_ket,25021-cassava
 full_database,QADMM_ket,25023-cassava
 full_database,QADMM_ket,26001-cassava
 full_database,QADMM_ket,26011-cassava
+full_database,Exact MILP,25015-beans
+full_database,Exact MILP,25016-beans
+full_database,Exact MILP,26006-beans
+full_database,Exact MILP,26010-beans
+full_database,Exact MILP,26011-beans
+full_database,Exact MILP,25013-maize
+full_database,Exact MILP,25014-maize
+full_database,Exact MILP,25015-maize
+full_database,Exact MILP,25016-maize
+full_database,Exact MILP,25021-maize
+full_database,Exact MILP,25016-cassava
+full_database,Exact MILP,25021-cassava
+full_database,Exact MILP,25023-cassava
+full_database,Exact MILP,26001-cassava
+full_database,Exact MILP,26011-cassava

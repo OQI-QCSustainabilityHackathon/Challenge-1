@@ -31,12 +31,17 @@ first clones the repository into `/content/Challenge-1` and installs
 `00_full_benchmark` loads notebooks 01–07 with `load_notebooks` from
 `nb_loader.py`. It runs their code cells in the current kernel, like IPython's
 `%run`, and skips the cells tagged `project-setup`, `standalone-setup`,
-`method-visual`, `pipeline-visual` and `demo`.
+`method-visual`, `pipeline-visual`, `demo` and `method-results`.
 
 Each of notebooks 01–07 can also be opened on its own. Its `standalone-setup`
-cell loads the notebooks it builds on. Notebooks 01–05 end with a demo on the
-12-candidate instance (04 on all three); in `05_qadmm_ket` the demo follows one
-KKT solve through the Ket circuit and compares it with NumPy.
+cell loads the notebooks it builds on. Notebooks 01–05 have a demo with the
+method's own diagnostics (KKT size and condition number, qubits and gates,
+linearized pairs); in `05_qadmm_ket` it follows one KKT solve through the Ket
+circuit and compares it with NumPy.
+
+The method notebooks 02–05 then close with the same results table: their method
+on the three standard instances next to the Exact MILP rows, with the gap to the
+proven optimum. `00_full_benchmark` shows that table with every method.
 
 The 232-candidate instances can be enabled by editing `INSTANCES` in
 `00_full_benchmark`. The figures and CSV results are also in `comparison_results/`.
