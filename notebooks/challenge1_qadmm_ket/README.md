@@ -68,7 +68,13 @@ earlier Drive-based launcher. It runs the old ZIP with the earlier file names.
 
 ## Presentation graphics
 
-`00_full_benchmark` shows the pipeline overview. The Greedy, ADMM and QADMM_ket
-notebooks each contain their own illustration. These four PNGs are in `assets/`.
+Each notebook from 00 to 05 opens with an **At a glance** figure right after its
+header. The six PNGs in `assets/` are drawn by `assets/make_method_figures.py`
+(matplotlib; the problem and Greedy figures read `data/instance_small.xlsx`).
+Run `python assets/make_method_figures.py` from this folder to redraw them.
+
 `00_full_benchmark` also renders `comparison_results/09_ket_circuit_diagram.png`
 from the first instance and the configured risk parameters.
+
+On the website, cells tagged `hide-input` show only their output: the figures,
+the setup cells and the closing results tables.
