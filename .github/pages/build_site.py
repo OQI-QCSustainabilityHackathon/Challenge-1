@@ -712,6 +712,22 @@ def collect_tree(src: Path, out: Path, execute: bool, changed_notebooks: set[str
         filter: brightness(1.18);
         }
 
+        /* figures (image outputs) centred, like the navigation bar */
+        div.output_png {
+        display: flex !important;
+        justify-content: center;
+        flex: 1 1 auto;
+        max-width: 100% !important;
+        }
+        /* no prompt gutter beside figures, so they centre on the page */
+        div.output_area:has(> div.output_png) > div.prompt {
+        display: none !important;
+        }
+        div.output_png img {
+        max-width: 100%;
+        height: auto;
+        }
+
         /* make nbconvert classic use full width */
         #notebook-container {
         width: 100% !important;
