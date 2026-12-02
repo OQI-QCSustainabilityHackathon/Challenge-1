@@ -10,3 +10,6 @@ GITHUB_LINK: https://github.com/OQI-QCSustainabilityHackathon/Challenge-1
 COLAB_REPO: OQI-QCSustainabilityHackathon/Challenge-1
 COLAB_REF: main
 COLAB_NOTEBOOKS_DIR: notebooks
+# Pitch page: the browser fetches this PDF on every visit (falls back to pitch/pitch.pdf in this repo).
+# The pitch repository must be public for this URL to work.
+PITCH_PDF_URL: https://raw.githubusercontent.com/OQI-QCSustainabilityHackathon/pitch/main/pitch.pdf

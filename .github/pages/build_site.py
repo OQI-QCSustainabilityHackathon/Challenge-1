@@ -1253,37 +1253,26 @@ def collect_tree(src: Path, out: Path, execute: bool, changed_notebooks: set[str
     return root, nb_count
 
 
-def build_pitch_assets(pdf: Path, out: Path, dpi: int = 220) -> str:
-    """Copy the pitch PDF into the site and render every slide as a PNG. Returns the page body."""
-    if not pdf.is_file():
-        return '<p class="muted"><em>The pitch has not been published yet.</em></p>'
+def build_pitch_assets(pdf: Path, out: Path, remote_url: str = "") -> str:
+    """Pitch page body. The browser renders the PDF with PDF.js, fetching it from remote_url (another
+    repository, so the slides update without any commit here) and falling back to the local copy."""
     target = out / "assets" / "pitch"
     shutil.rmtree(target, ignore_errors=True)
     target.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(pdf, target / "pitch.pdf")
-    size_mb = pdf.stat().st_size / 1e6
-    head = ('<div class="pitch-head"><div><h1>Pitch</h1>'
-            f'<p>Slides as presented · PDF, {size_mb:.1f} MB</p></div>'
-            '<div class="pitch-actions">'
-            '<a class="pitch-open" href="./assets/pitch/pitch.pdf" target="_blank" rel="noopener">Open PDF in a new tab</a>'
-            '<a class="pitch-open pitch-open--ghost" href="./assets/pitch/pitch.pdf">Open PDF here</a>'
-            '</div></div>')
-    try:
-        import fitz  # PyMuPDF
-    except ImportError:
-        print("[pitch] PyMuPDF missing: page shows the PDF without slide images")
-        return head + '<object class="pitch-pdf" data="./assets/pitch/pitch.pdf" type="application/pdf" width="100%" height="720"></object>'
-    figures = []
-    with fitz.open(pdf) as doc:
-        for number, page in enumerate(doc, start=1):
-            name = f"slide-{number:02d}.png"
-            page.get_pixmap(dpi=dpi).save(target / name)
-            loading = "eager" if number == 1 else "lazy"
-            figures.append(f'<figure class="pitch-slide"><a href="./assets/pitch/{name}" target="_blank" rel="noopener">'
-                           f'<img src="./assets/pitch/{name}" alt="Slide {number}" loading="{loading}"></a>'
-                           f'<figcaption>{number} / {len(doc)}</figcaption></figure>')
-    print(f"[pitch] {len(figures)} slides rendered at {dpi} dpi")
-    return head + '<div class="pitch-slides">' + "".join(figures) + "</div>"
+    local = ""
+    if pdf.is_file():
+        shutil.copy2(pdf, target / "pitch.pdf")
+        local = "./assets/pitch/pitch.pdf"
+    if not (remote_url or local):
+        return '<p class="muted"><em>The pitch has not been published yet.</em></p>'
+    return f"""<div class="pitch-head"><div><h1>Pitch</h1><p id="pitch-status">Loading the slides…</p></div>
+<div class="pitch-actions">
+<button class="pitch-open" type="button" data-target="new">Open PDF in a new tab</button>
+<button class="pitch-open pitch-open--ghost" type="button" data-target="here">Open PDF here</button>
+</div></div>
+<div id="pitch-slides" class="pitch-slides" data-remote="{html.escape(remote_url)}" data-local="{local}"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="./js/pitch.js"></script>"""
 
 
 def build_static_site(src: Path, out: Path, template_dir: Path, title: str, execute: bool, cfg: dict | None):
@@ -1332,7 +1321,8 @@ def build_static_site(src: Path, out: Path, template_dir: Path, title: str, exec
             stale.unlink()
 
     # 3b) Pitch: copy pitch/pitch.pdf (synced from the pitch repository) and render its slides
-    cfg["PITCH_BLOCK"] = build_pitch_assets(src.parent / "pitch" / "pitch.pdf", out)
+    cfg["PITCH_BLOCK"] = build_pitch_assets(src.parent / "pitch" / "pitch.pdf", out,
+                                            str(cfg.get("PITCH_PDF_URL") or ""))
 
     # 4) Geram as páginas
     pages = [
