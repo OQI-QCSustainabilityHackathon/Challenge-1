@@ -1253,24 +1253,17 @@ def collect_tree(src: Path, out: Path, execute: bool, changed_notebooks: set[str
     return root, nb_count
 
 
-def build_pitch_assets(pdf: Path, out: Path, remote_url: str = "") -> str:
-    """Pitch page body. The browser renders the PDF with PDF.js, fetching it from remote_url (another
-    repository, so the slides update without any commit here) and falling back to the local copy."""
-    target = out / "assets" / "pitch"
-    shutil.rmtree(target, ignore_errors=True)
-    target.mkdir(parents=True, exist_ok=True)
-    local = ""
-    if pdf.is_file():
-        shutil.copy2(pdf, target / "pitch.pdf")
-        local = "./assets/pitch/pitch.pdf"
-    if not (remote_url or local):
+def build_pitch_assets(remote_url: str) -> str:
+    """Pitch page body. The browser fetches the PDF from remote_url (the pitch repository) on every
+    visit and renders it with PDF.js, so the slides update without any commit in this repository."""
+    if not remote_url:
         return '<p class="muted"><em>The pitch has not been published yet.</em></p>'
-    return f"""<div class="pitch-head"><div><h1>Pitch</h1><p id="pitch-status">Loading the slides…</p></div>
+    return f"""<div class="pitch-head"><h1>Pitch</h1>
 <div class="pitch-actions">
 <button class="pitch-open" type="button" data-target="new">Open PDF in a new tab</button>
 <button class="pitch-open pitch-open--ghost" type="button" data-target="here">Open PDF here</button>
 </div></div>
-<div id="pitch-slides" class="pitch-slides" data-remote="{html.escape(remote_url)}" data-local="{local}"></div>
+<div id="pitch-slides" class="pitch-slides" data-src="{html.escape(remote_url)}"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="./js/pitch.js"></script>"""
 
@@ -1320,9 +1313,8 @@ def build_static_site(src: Path, out: Path, template_dir: Path, title: str, exec
         if stale.exists():
             stale.unlink()
 
-    # 3b) Pitch: copy pitch/pitch.pdf (synced from the pitch repository) and render its slides
-    cfg["PITCH_BLOCK"] = build_pitch_assets(src.parent / "pitch" / "pitch.pdf", out,
-                                            str(cfg.get("PITCH_PDF_URL") or ""))
+    # 3b) Pitch: the page loads the PDF from the pitch repository in the browser
+    cfg["PITCH_BLOCK"] = build_pitch_assets(str(cfg.get("PITCH_PDF_URL") or ""))
 
     # 4) Geram as páginas
     pages = [
