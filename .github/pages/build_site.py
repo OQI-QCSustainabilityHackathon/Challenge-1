@@ -1253,27 +1253,18 @@ def collect_tree(src: Path, out: Path, execute: bool, changed_notebooks: set[str
     return root, nb_count
 
 
-def build_pitch_assets(pdf_url: str, template_dir: Path) -> str:
-    """Pitch page body, served from this site: every slide is a JPG in assets/pitch/
-    (slide-01.jpg, slide-02.jpg, ...), shown directly and loaded lazily; the PDF opens only on click.
-    To update the pitch, replace the PDF and the slide images in template/assets/pitch/."""
-    slides = sorted((template_dir / "assets" / "pitch").glob("slide-*.jpg"))
-    if not slides:
+def build_pitch_assets(pdf_url: str, slides_url: str) -> str:
+    """Pitch page body. The browser reads slides_url + "slides.json" (written in the pitch repository)
+    and shows each slide as a JPG, loaded lazily; the PDF at pdf_url is downloaded only on click.
+    The slides update without any commit in this repository."""
+    if not pdf_url and not slides_url:
         return '<p class="muted"><em>The pitch has not been published yet.</em></p>'
-    n = len(slides)
-    lazy = ' loading="lazy"'
-    figs = "\n".join(
-        f'<figure class="pitch-slide"><img src="./assets/pitch/{f.name}" alt="Pitch slide {i} of {n}"'
-        f'{"" if i == 1 else lazy} decoding="async"><figcaption>{i} / {n}</figcaption></figure>'
-        for i, f in enumerate(slides, start=1)
-    )
-    button = (f'<a class="pitch-open" href="{html.escape(pdf_url)}" target="_blank" rel="noopener">Open PDF in a new tab</a>'
-              if pdf_url else "")
     return f"""<div class="pitch-head"><h1>Pitch</h1>
-<div class="pitch-actions">{button}</div></div>
-<div class="pitch-slides">
-{figs}
-</div>"""
+<div class="pitch-actions">
+<button class="pitch-open" type="button" data-target="new">Open PDF in a new tab</button>
+</div></div>
+<div id="pitch-slides" class="pitch-slides" data-src="{html.escape(pdf_url)}" data-slides="{html.escape(slides_url)}"></div>
+<script src="./js/pitch.js"></script>"""
 
 
 def build_static_site(src: Path, out: Path, template_dir: Path, title: str, execute: bool, cfg: dict | None):
@@ -1321,8 +1312,9 @@ def build_static_site(src: Path, out: Path, template_dir: Path, title: str, exec
         if stale.exists():
             stale.unlink()
 
-    # 3b) Pitch: slide images and PDF served from this site (template/assets/pitch/)
-    cfg["PITCH_BLOCK"] = build_pitch_assets(str(cfg.get("PITCH_PDF_URL") or ""), template_dir)
+    # 3b) Pitch: slide images and PDF come from the pitch repository
+    cfg["PITCH_BLOCK"] = build_pitch_assets(str(cfg.get("PITCH_PDF_URL") or ""),
+                                            str(cfg.get("PITCH_SLIDES_URL") or ""))
 
     # 4) Geram as páginas
     pages = [

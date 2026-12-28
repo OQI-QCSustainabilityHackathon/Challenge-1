@@ -10,6 +10,7 @@ GITHUB_LINK: https://github.com/OQI-QCSustainabilityHackathon/Challenge-1
 COLAB_REPO: OQI-QCSustainabilityHackathon/Challenge-1
 COLAB_REF: main
 COLAB_NOTEBOOKS_DIR: notebooks
-# Pitch page: slides are shown as images from template/assets/pitch/slide-*.jpg;
-# this PDF (same folder) opens only when the button is clicked.
-PITCH_PDF_URL: ./assets/pitch/Coman_Team5_Challenge1.pdf
+# Pitch page: the slides are JPG images rendered in the pitch repository (slides/slides.json lists them);
+# the PDF is downloaded only when "Open PDF" is clicked. The pitch repository must be public.
+PITCH_PDF_URL: https://raw.githubusercontent.com/OQI-QCSustainabilityHackathon/pitch/main/pitch.pdf
+PITCH_SLIDES_URL: https://raw.githubusercontent.com/OQI-QCSustainabilityHackathon/pitch/main/slides/

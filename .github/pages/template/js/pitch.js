@@ -1,39 +1,42 @@
-// Pitch page: fetch the PDF from the pitch repository and draw every slide with PDF.js.
-// The PDF is opened as a blob, so "Open PDF" shows it in the browser instead of downloading it.
+// Pitch page: show the slides as JPG images rendered in the pitch repository.
+// slides.json lists them; images load lazily, and the PDF is downloaded only when "Open PDF" is clicked.
 (function () {
   const box = document.getElementById("pitch-slides");
-  if (!box || !window.pdfjsLib) return;
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-  let blobUrl = null;
+  if (!box) return;
+  const pdfUrl = box.dataset.src;
+  const base = box.dataset.slides;
 
-  async function render() {
-    const url = box.dataset.src;
-    const r = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" });
+  async function showSlides() {
+    const r = await fetch(base + "slides.json");
     if (!r.ok) throw new Error("HTTP " + r.status);
-    const data = await r.arrayBuffer();
-    blobUrl = URL.createObjectURL(new Blob([data], { type: "application/pdf" }));
-    const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(data) }).promise;
-    const ratio = window.devicePixelRatio || 1;
-    for (let n = 1; n <= pdf.numPages; n++) {
-      const page = await pdf.getPage(n);
-      const base = page.getViewport({ scale: 1 });
-      const view = page.getViewport({ scale: (box.clientWidth / base.width) * ratio });
-      const canvas = document.createElement("canvas");
-      canvas.width = view.width; canvas.height = view.height;
+    const names = (await r.json()).slides || [];
+    names.forEach(function (name, i) {
       const fig = document.createElement("figure"); fig.className = "pitch-slide";
-      const cap = document.createElement("figcaption"); cap.textContent = n + " / " + pdf.numPages;
-      fig.appendChild(canvas); fig.appendChild(cap); box.appendChild(fig);
-      await page.render({ canvasContext: canvas.getContext("2d"), viewport: view }).promise;
-    }
+      const img = document.createElement("img");
+      img.src = base + name; img.alt = "Pitch slide " + (i + 1) + " of " + names.length;
+      img.decoding = "async"; if (i > 0) img.loading = "lazy";
+      const cap = document.createElement("figcaption"); cap.textContent = (i + 1) + " / " + names.length;
+      fig.appendChild(img); fig.appendChild(cap); box.appendChild(fig);
+    });
   }
 
+  // raw.githubusercontent.com serves the PDF as a download, so it is opened as a blob.
+  // The tab is opened at click time (so it is not blocked) and filled when the PDF arrives.
   document.querySelectorAll(".pitch-open").forEach(function (button) {
-    button.addEventListener("click", function () {
-      if (!blobUrl) return;
-      if (button.dataset.target === "new") window.open(blobUrl, "_blank", "noopener");
-      else window.location.href = blobUrl;
+    button.addEventListener("click", async function () {
+      if (!pdfUrl) return;
+      const tab = button.dataset.target === "new" ? window.open("", "_blank") : null;
+      if (tab) tab.document.title = "Loading pitch…";
+      try {
+        const r = await fetch(pdfUrl);
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const blobUrl = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: "application/pdf" }));
+        if (tab) tab.location.href = blobUrl; else window.location.href = blobUrl;
+      } catch (e) {
+        if (tab) tab.location.href = pdfUrl; else window.location.href = pdfUrl;
+      }
     });
   });
-  render().catch(function () { /* no fallback: the page stays without slides */ });
+
+  showSlides().catch(function () { /* no fallback: the page stays without slides */ });
 })();
