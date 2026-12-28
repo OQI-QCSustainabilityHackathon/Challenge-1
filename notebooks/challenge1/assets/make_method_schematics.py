@@ -138,7 +138,7 @@ def qaoa():
 
 
 # ------------------------------------------------------------------------------------------- QADMM
-def qadmm():
+def qadmm(pitch=False):
     fig, ax = canvas(12.5, 5.6)
     ax.text(0.1, 5.45, "QADMM: the quantum circuit replaces the linear solve inside each ADMM iteration",
             fontsize=14, fontweight="bold", color=INK, va="top")
@@ -151,12 +151,18 @@ def qadmm():
         x = 2.6 + k * 2.05
         box(ax, x, 3.35, 1.8, 1.55, title, body, kind=kind, title_size=11)
         arrow(ax, (x - 0.4 if k else 2.2, 4.12), (x, 4.12))
-    box(ax, 10.85, 3.35, 1.55, 1.55, "Read w", "tomography\n~10⁶ shots", kind="warn", title_size=11)
+    box(ax, 10.85, 3.35, 1.55, 1.55, "Read w", "weights for\nevery supplier" if pitch else "tomography\n~10⁶ shots",
+        kind="quantum" if pitch else "warn", title_size=11)
     arrow(ax, (10.45, 4.12), (10.85, 4.12))
-    box(ax, 4.65, 1.75, 3.25, 1.2, "Classical eigendecomposition", "np.linalg.eigh(A), O(N³)\nalready solves Aw = b",
-        kind="warn", title_size=10.5)
-    arrow(ax, (5.9, 2.95), (5.5, 3.35), color=WARN_EDGE, ls="--")
-    arrow(ax, (6.9, 2.95), (7.5, 3.35), color=WARN_EDGE, ls="--")
+    if pitch:
+        box(ax, 4.65, 1.75, 3.25, 1.2, "Compiled once per instance", "eigenbasis + Chebyshev\ncoefficients of A⁻¹",
+            kind="classical", title_size=10.5)
+    else:
+        box(ax, 4.65, 1.75, 3.25, 1.2, "Classical eigendecomposition", "np.linalg.eigh(A), O(N³)\nalready solves Aw = b",
+            kind="warn", title_size=10.5)
+    edge = CLASSICAL_EDGE if pitch else WARN_EDGE
+    arrow(ax, (5.9, 2.95), (5.5, 3.35), color=edge, ls="--")
+    arrow(ax, (6.9, 2.95), (7.5, 3.35), color=edge, ls="--")
     box(ax, 8.35, 0.75, 4.05, 1.3, "Projection and dual update", "u = clip(w + λ, 0, 1),  λ += w − u\nrepeat 20 times → round + swaps",
         kind="classical", title_size=10.5)
     arrow(ax, (11.6, 3.35), (11.0, 2.05))
@@ -164,10 +170,43 @@ def qadmm():
     arrow(ax, (1.15, 1.15), (1.15, 3.35))
     ax.text(4.75, 1.27, "next ADMM iteration", fontsize=9, color=MUTED)
     legend(ax, 0.15, 0.25)
-    ax.add_patch(Rectangle((0.15, 0.62), 0.28, 0.2, facecolor=WARN, edgecolor=WARN_EDGE, lw=1.3))
-    ax.text(0.53, 0.72, "bottleneck that removes the advantage", va="center", fontsize=9.5, color=MUTED)
-    save(fig, "qadmm")
+    if not pitch:
+        ax.add_patch(Rectangle((0.15, 0.62), 0.28, 0.2, facecolor=WARN, edgecolor=WARN_EDGE, lw=1.3))
+        ax.text(0.53, 0.72, "bottleneck that removes the advantage", va="center", fontsize=9.5, color=MUTED)
+    save(fig, "qadmm_pitch" if pitch else "qadmm")
 
+
+
+# ------------------------------------------------------------------------------- QADMM, slide
+def qadmm_slide():
+    """Wide, low version of the QADMM loop for a 16:9 slide: one row of steps, no title."""
+    fig, ax = canvas(13.2, 4.55)
+    steps = (("Right-hand side", "b = μ + ρ(u − λ)\nand quotas q", "classical"),
+             ("Load |b⟩", "amplitude\nencoding", "quantum"),
+             ("Eigenbasis", "Householder\nreflections", "quantum"),
+             ("P(A) ≈ A⁻¹", "Chebyshev LCU\n(QSVT)", "quantum"),
+             ("Postselect", "ancilla = |0⟩", "quantum"),
+             ("Read w", "weights for\nevery supplier", "quantum"))
+    for k, (title, body, kind) in enumerate(steps):
+        x = 0.05 + k * 2.2
+        box(ax, x, 1.75, 1.9, 1.45, title, body, kind=kind, title_size=13, body_size=11.5)
+        if k:
+            arrow(ax, (x - 0.3, 2.47), (x, 2.47))
+    box(ax, 4.45, 3.55, 4.1, 0.95, "Compiled once per instance", "", kind="classical", title_size=12)
+    ax.text(6.5, 3.72, "eigenbasis + Chebyshev coefficients of A⁻¹", ha="center", fontsize=11, color=INK)
+    arrow(ax, (5.5, 3.55), (5.5, 3.2), color=CLASSICAL_EDGE, ls="--")
+    arrow(ax, (7.6, 3.55), (7.6, 3.2), color=CLASSICAL_EDGE, ls="--")
+    box(ax, 8.0, 0.05, 5.1, 1.25, "Projection and dual update", "u = clip(w + λ, 0, 1),  λ += w − u\nrepeat 20× → round to quotas + swaps",
+        kind="classical", title_size=12.5, body_size=11)
+    arrow(ax, (12.1, 1.75), (11.6, 1.3))
+    ax.plot([8.0, 1.0], [0.6, 0.6], color=INK, lw=1.8)
+    arrow(ax, (1.0, 0.6), (1.0, 1.75))
+    ax.text(4.5, 0.72, "next ADMM iteration", fontsize=11, color=MUTED, ha="center")
+    for k, (label, face, edge) in enumerate((("quantum circuit (Ket)", QUANTUM, QUANTUM_EDGE),
+                                             ("classical computer", CLASSICAL, CLASSICAL_EDGE))):
+        ax.add_patch(Rectangle((0.1 + k * 3.1, 0.05), 0.32, 0.24, facecolor=face, edgecolor=edge, lw=1.3))
+        ax.text(0.52 + k * 3.1, 0.17, label, va="center", fontsize=11, color=MUTED)
+    save(fig, "qadmm_slide")
 
 # ------------------------------------------------------------------------------------------ codes
 def ft_codes():
@@ -218,8 +257,46 @@ def ft_codes():
     save(fig, "ft_codes")
 
 
+def ft_codes_slide():
+    """Compact version for a slide: the two distance-3 codes, short labels, large fonts."""
+    import numpy as np
+    fig, ax = canvas(8.2, 4.4)
+    x0, y0, s = 0.9, 0.95, 0.95
+    faces = [(0, 0, "Z"), (1, 0, "X"), (0, 1, "X"), (1, 1, "Z")]
+    for i, j, t in faces:
+        ax.add_patch(Rectangle((x0 + i * s, y0 + j * s), s, s, facecolor="#dbe7fb" if t == "X" else "#fde7cf",
+                               edgecolor="white", lw=2))
+    for (a, b, t, out) in (((0, 2), (1, 2), "Z", (0, 0.5)), ((1, 0), (2, 0), "Z", (0, -0.5)),
+                           ((0, 0), (0, 1), "X", (-0.5, 0)), ((2, 1), (2, 2), "X", (0.5, 0))):
+        mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+        tip = (x0 + (mx + out[0]) * s, y0 + (my + out[1]) * s)
+        ax.add_patch(Polygon([(x0 + a[0] * s, y0 + a[1] * s), (x0 + b[0] * s, y0 + b[1] * s), tip], closed=True,
+                             facecolor="#dbe7fb" if t == "X" else "#fde7cf", edgecolor="white", lw=2))
+    for i in range(3):
+        for j in range(3):
+            ax.add_patch(Circle((x0 + i * s, y0 + j * s), 0.16, facecolor=INK, edgecolor="white", lw=1.5, zorder=3))
+    for i, j in ((0.5, 0.5), (1.5, 0.5), (0.5, 1.5), (1.5, 1.5), (0.5, 2.25), (1.5, -0.25), (-0.25, 0.5), (2.25, 1.5)):
+        ax.add_patch(Rectangle((x0 + i * s - 0.09, y0 + j * s - 0.09), 0.18, 0.18, facecolor="white",
+                               edgecolor=MUTED, lw=1.3, zorder=3))
+    ax.text(x0 + s, 4.15, "Neutral atoms", ha="center", fontsize=17, fontweight="bold", color="#2458a3")
+    ax.text(x0 + s, 0.2, "9 data ●  +  8 syndrome □", ha="center", fontsize=13.5, color=INK)
+    A, B, C = np.array([4.75, 0.95]), np.array([7.75, 0.95]), np.array([6.25, 3.55])
+    mAB, mBC, mCA = (A + B) / 2, (B + C) / 2, (C + A) / 2
+    G = (A + B + C) / 3
+    for quad, color in (((A, mAB, G, mCA), "#e8def8"), ((B, mBC, G, mAB), "#d7f0e5"), ((C, mCA, G, mBC), "#fde7cf")):
+        ax.add_patch(Polygon(quad, closed=True, facecolor=color, edgecolor="white", lw=2))
+    for pnt in (A, B, C, mAB, mBC, mCA, G):
+        ax.add_patch(Circle(tuple(pnt), 0.16, facecolor=INK, edgecolor="white", lw=1.5, zorder=3))
+    ax.text(6.25, 4.15, "Trapped ions", ha="center", fontsize=17, fontweight="bold", color="#c27a2c")
+    ax.text(6.25, 0.2, "7 data ●  (+ ancillas)", ha="center", fontsize=13.5, color=INK)
+    save(fig, "ft_codes_slide")
+
+
 if __name__ == "__main__":
     pce()
     qaoa()
     qadmm()
+    qadmm(pitch=True)
+    qadmm_slide()
     ft_codes()
+    ft_codes_slide()

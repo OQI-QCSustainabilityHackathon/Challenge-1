@@ -31,6 +31,10 @@ references:
     author: N. Nikmehr, P. Zhang, and M. A. Bragin
     year: 2022
     note: "IEEE Transactions on Power Systems, vol. 37, no. 5, pp. 3592–3603. Quantum ADMM (QADMM): a quantum linear solver inside ADMM. Used in 05 QADMM_ket. Open-access copy at https://www.osti.gov/pages/biblio/1890216"
+  - title: "Quantum Algorithm Zoo"
+    url: https://quantumalgorithmzoo.org/
+    author: S. Jordan
+    note: "Online catalogue of quantum algorithms and their speedups. Used to choose the candidate methods: quantum linear-system solvers for the ADMM step and variational optimisation (QAOA)."
   - title: "Quantum algorithm for linear systems of equations"
     url: https://doi.org/10.1103/PhysRevLett.103.150502
     author: A. W. Harrow, A. Hassidim, and S. Lloyd
